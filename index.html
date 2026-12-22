@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو استعلامات SQLite ببايثون | Python SQLite Query Studio</title>
+<meta name="description" content="Real in-browser SQL query studio by Programmer Mortada — import CSV/JSON tables and run real SELECT queries with JOIN, GROUP BY and aggregates.">
+<style>
+:root{
+  --bg:#070b1a; --bg2:#0b1230; --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.10);
+  --border:rgba(255,255,255,.14); --text:#eef2ff; --muted:#a7b2d8; --accent:#38bdf8; --accent2:#a78bfa;
+  --accent3:#34d399; --warn:#fbbf24; --err:#fb7185; --red:#e11d2e;
+  --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.bg-mesh{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(700px 420px at 12% -5%,rgba(56,189,248,.30),transparent 60%),
+  radial-gradient(760px 460px at 88% 0%,rgba(167,139,250,.28),transparent 60%),
+  radial-gradient(640px 500px at 50% 110%,rgba(52,211,153,.20),transparent 60%),
+  linear-gradient(160deg,var(--bg),var(--bg2) 55%,#0a1a2e);
+  animation:meshMove 18s ease-in-out infinite alternate}
+@keyframes meshMove{from{transform:scale(1)}to{transform:scale(1.06) translateY(-12px)}}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 16px 110px}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 20px;background:var(--glass);border:1px solid var(--border);border-radius:22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.brand{display:flex;gap:14px;align-items:center;min-width:0}
+.logo{width:58px;height:58px;flex:0 0 auto;border-radius:16px;background:linear-gradient(145deg,rgba(56,189,248,.25),rgba(167,139,250,.25));border:1px solid var(--border);display:grid;place-items:center}
+.logo svg{width:38px;height:38px}
+.logo .disc{fill:none;stroke:var(--accent);stroke-width:2.4}
+.logo .disc2{stroke:var(--accent2)}
+.logo .pulse{fill:var(--accent3);animation:pulseDot 2.2s ease-in-out infinite;transform-origin:center}
+@keyframes pulseDot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+h1{font-size:clamp(20px,3.4vw,30px);margin:0;line-height:1.25}
+.subtitle{color:var(--muted);margin:4px 0 0;font-size:14px;max-width:640px}
+.head-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.credit{font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:15px}
+button{font-family:inherit;cursor:pointer;min-height:40px;border:1px solid var(--border);background:var(--glass2);color:var(--text);border-radius:12px;padding:9px 16px;font-size:14px;font-weight:600;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-2px);background:rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+button:active{transform:translateY(0) scale(.98)}
+button.primary{background:linear-gradient(120deg,#0369a1,#6d28d9);border-color:transparent;color:#fff}
+button.primary:hover{background:linear-gradient(120deg,#0284c7,#7c3aed)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.danger{color:#fecdd3;border-color:rgba(251,113,133,.4)}
+button.small{padding:8px 13px;font-size:12.5px;border-radius:9px;min-height:40px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:18px;margin-top:18px;animation:rise .6s ease both}
+.card h2{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:10px}
+.card h2 .ic{width:26px;height:26px;flex:0 0 auto;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.card:hover h2 .ic{transform:rotate(-8deg) scale(1.18)}
+.kpi .label svg{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.kpi:hover .label svg{transform:translateY(-2px) scale(1.3) rotate(-6deg)}
+.card h2 .ic *{vector-effect:non-scaling-stroke}
+.hint{color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.kpi{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid var(--border);border-radius:16px;padding:14px;position:relative;overflow:hidden;transition:transform .2s ease}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--accent),var(--accent2))}
+.kpi .label{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.kpi .label svg{width:16px;height:16px;stroke:var(--accent)}
+.kpi .value{font-size:clamp(20px,3vw,28px);font-weight:800;margin-top:6px;word-break:break-word}
+.kpi .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.dash-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:14px}
+.panel{background:rgba(0,0,0,.22);border:1px solid var(--border);border-radius:16px;padding:14px;min-width:0}
+.panel h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px;overflow-x:auto}
+.bar-col{flex:1 0 52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:52px}
+.bar{width:min(46px,80%);border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,var(--accent),var(--accent2));transition:height .7s cubic-bezier(.22,1,.36,1);min-height:3px;position:relative}
+.bar:hover{filter:brightness(1.25)}
+.bar-val{font-weight:700;font-size:13px}
+.bar-lab{color:var(--muted);font-size:11.5px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty-note{color:var(--muted);font-size:13.5px;padding:22px 6px;text-align:center;line-height:1.8}
+.log{list-style:none;margin:0;padding:0;max-height:196px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.log li{font-size:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 10px;display:flex;gap:8px;align-items:baseline;animation:rise .35s ease both}
+.log .time{color:var(--accent);font-variant-numeric:tabular-nums;flex:0 0 auto;font-size:12px}
+.log li.err{border-color:rgba(251,113,133,.45)}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+.grid .card{margin-top:18px}
+label.fl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+input[type=text],textarea,select{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:10px 12px;font-family:inherit;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}
+input[type=file]{max-width:100%;font-size:16px;color:var(--text)}
+input[type=text]:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.22)}
+textarea{resize:vertical;line-height:1.6}
+textarea.sql{font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;font-size:16px;direction:ltr;text-align:left;min-height:132px;background:rgba(2,6,20,.65)}
+textarea.paste{min-height:96px;font-family:ui-monospace,Consolas,monospace;font-size:16px;direction:ltr;text-align:left}
+.row-flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.sample-banner{display:none;margin-top:18px;padding:13px 16px;border-radius:14px;border:1px dashed var(--warn);background:rgba(251,191,36,.10);color:#fde68a;font-size:14px;line-height:1.7;animation:rise .5s ease both}
+.sample-banner.show{display:block}
+.table-item{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;background:rgba(255,255,255,.04);animation:rise .4s ease both}
+.table-item .thead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.table-item .tname{font-weight:800;font-size:15.5px;font-family:ui-monospace,Consolas,monospace;direction:ltr;word-break:break-all}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);margin-inline-start:6px;vertical-align:middle}
+.badge.sample{color:#fde68a;border-color:rgba(251,191,36,.55)}
+.badge.real{color:#6ee7b7;border-color:rgba(52,211,153,.5)}
+.schema{color:var(--muted);font-size:12.5px;margin-top:7px;line-height:1.9;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;word-break:break-word}
+.schema b{color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font-size:12.5px;padding:9px 14px;border-radius:999px;min-height:40px}
+.chip:hover{border-color:var(--accent)}
+.error-box{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(251,113,133,.55);background:rgba(251,113,133,.10);color:#fecdd3;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.error-box.show{display:block;animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.plan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.plan .stage{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);border-radius:11px;padding:7px 11px;font-size:12.5px;animation:rise .4s ease both}
+.plan .stage b{color:var(--accent)}
+.plan .arrow{color:var(--muted)}
+.result-wrap{overflow:auto;max-height:460px;margin-top:14px;border:1px solid var(--border);border-radius:14px}
+table.result{border-collapse:collapse;width:100%;font-size:13.5px;direction:ltr}
+table.result th{position:sticky;top:0;background:#14204a;color:#bae6fd;padding:10px 12px;text-align:left;font-family:ui-monospace,Consolas,monospace;white-space:nowrap;z-index:1}
+table.result td{padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.result tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+table.result tr:hover td{background:rgba(56,189,248,.10)}
+td.null{color:#a5b4d4;font-style:italic}
+.history{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:230px;overflow:auto}
+.history li{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);border-radius:11px;padding:0;transition:background .2s,transform .2s}
+.history li:hover{background:rgba(56,189,248,.12);transform:translateY(-1px)}
+.history-btn{display:block;width:100%;text-align:start;background:none;border:none;padding:11px 12px;min-height:44px;font-weight:400;border-radius:11px}
+.history-btn:hover{background:none;box-shadow:none;transform:none}
+.history .hq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left;word-break:break-word}
+.history .hm{color:var(--muted);font-size:12px;margin-top:4px}
+.history .ok{color:var(--accent3)} .history .bad{color:var(--err)}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.limits ul{margin:6px 0 0;padding-inline-start:20px;color:var(--muted);font-size:13.5px;line-height:2}
+.limits b{color:var(--text)}
+footer.contact{margin-top:22px;text-align:center;color:var(--muted);font-size:14px;line-height:2.1;padding:20px;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+footer.contact a{color:var(--accent);text-decoration:none;font-weight:700}
+footer.contact a:hover{text-decoration:underline}
+/* Sabouna AI */
+#sabounaBtn{position:fixed;bottom:22px;inset-inline-end:22px;width:66px;height:66px;border-radius:50%;border:none;padding:0;z-index:60;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e11d2e 55%,#8f0f1d);box-shadow:0 14px 34px rgba(225,29,46,.5),inset 0 -8px 16px rgba(0,0,0,.35),inset 0 8px 14px rgba(255,255,255,.35);animation:bob 3.4s ease-in-out infinite}
+#sabounaBtn:hover{transform:scale(1.07)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.eye{position:absolute;top:22px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:15px}.eye.r{inset-inline-end:15px}
+.pupil{position:absolute;top:5px;left:3.5px;width:8px;height:9px;background:#141414;border-radius:50%;transition:transform .08s linear}
+#sabounaPanel{position:fixed;bottom:100px;inset-inline-end:22px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:61;display:flex;flex-direction:column;background:rgba(10,16,38,.94);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;visibility:hidden;transform:translateY(16px) scale(.97);pointer-events:none;transition:opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1),visibility 0s linear .28s}
+#sabounaPanel.open{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+.sab-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.sab-ball{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e11d2e 55%,#8f0f1d);position:relative;flex:0 0 auto}
+.sab-ball .eye{top:11px;width:8px;height:10px}.sab-ball .eye.l{inset-inline-start:8px}.sab-ball .eye.r{inset-inline-end:8px}
+.sab-ball .pupil{top:2.5px;left:2px;width:4.5px;height:5px}
+.sab-head b{font-size:16px}.sab-head span{color:var(--muted);font-size:12px;display:block}
+.sab-close{margin-inline-start:auto;padding:6px 13px;min-height:40px;min-width:44px}
+#sabMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:180px}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:rise .3s ease both}
+.msg.bot{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);align-self:flex-start;border-start-start-radius:4px}
+.msg.me{background:linear-gradient(120deg,#0284c7,#7c3aed);color:#fff;align-self:flex-end;border-end-end-radius:4px}
+.msg.thinking{color:var(--muted)}
+.msg.thinking i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin:0 2px;animation:blink 1s infinite}
+.msg.thinking i:nth-child(2){animation-delay:.18s}.msg.thinking i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.sab-quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.sab-quick button{font-size:12px;padding:8px 12px;border-radius:999px;min-height:40px}
+.sab-input{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border)}
+.sab-input input{flex:1}
+.start-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.start-step{flex:1 1 200px;display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:rise .6s ease both}
+.start-step .num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#0369a1,#6d28d9);transition:transform .3s ease}
+.start-step:hover .num{transform:scale(1.18) rotate(-8deg)}
+.result-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-top:16px}
+.result-head h3{margin:0;font-size:15px}
+#resultMeta{color:var(--muted);font-size:13px}
+.chart-note{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.7}
+.py-download{display:inline-block;margin-top:10px;color:var(--accent);font-weight:700;text-decoration:none}
+.py-download:hover{text-decoration:underline}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}.limits{grid-template-columns:1fr}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr}.wrap{padding:12px 10px 110px}#sabounaBtn{width:58px;height:58px;bottom:16px;inset-inline-end:16px}.eye{top:19px}.eye.l{inset-inline-start:13px}.eye.r{inset-inline-end:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="bg-mesh" aria-hidden="true"></div>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48"><ellipse class="disc" cx="24" cy="11" rx="15" ry="6"/><path class="disc" d="M9 11v13c0 3.3 6.7 6 15 6s15-2.7 15-6V11"/><path class="disc disc2" d="M9 24v13c0 3.3 6.7 6 15 6s15-2.7 15-6V24"/><circle class="pulse" cx="24" cy="30" r="3"/></svg></div>
+    <div>
+      <h1 data-i18n="title">استوديو استعلامات SQLite ببايثون</h1>
+      <p class="subtitle" data-i18n="subtitle">محرك SQL علائقي حقيقي يعمل بالكامل في متصفحك على بياناتك: استورد جداول CSV أو JSON واكتب استعلامات SELECT حقيقية مع JOIN وGROUP BY ودوال تجميع.</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <span class="credit" data-i18n="credit">المبرمج مرتضى / Programmer Mortada</span>
+    <button id="langBtn" type="button">English</button>
+  </div>
+</header>
+
+<div class="sample-banner" id="sampleBanner" role="note"></div>
+
+<section class="card" aria-label="dashboard">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span data-i18n="dashTitle">لوحة التحكم الحية</span></h2>
+  <p class="hint" data-i18n="dashHint">كل المؤشرات محسوبة فعلياً من جداولك واستعلاماتك الحالية، وتتحدث مع كل تغيير.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="dash-grid">
+    <div class="panel">
+      <h3><span data-i18n="chartTitle">رسم بياني من البيانات الحقيقية</span>
+        <span>
+          <button class="small" id="chartTablesBtn" type="button" data-i18n="chartTables">صفوف كل جدول</button>
+          <button class="small" id="chartResultBtn" type="button" data-i18n="chartResult">آخر نتيجة رقمية</button>
+        </span>
+      </h3>
+      <div class="chart" id="chart"></div>
+      <div class="chart-note" id="chartNote"></div>
+    </div>
+    <div class="panel">
+      <h3><span data-i18n="logTitle">سجل الأحداث الحقيقي</span></h3>
+      <ul class="log" id="eventLog"></ul>
+    </div>
+  </div>
+</section>
+
+<div class="start-strip" aria-label="start">
+  <div class="start-step"><span class="num">1</span><span data-i18n="step1">حمّل العيّنة أو استورد جدول CSV/JSON خاصاً بك</span></div>
+  <div class="start-step"><span class="num">2</span><span data-i18n="step2">اكتب استعلام SELECT أو اضغط مثالاً جاهزاً</span></div>
+  <div class="start-step"><span class="num">3</span><span data-i18n="step3">نفّذ وراجع النتائج وصدّرها CSV أو JSON</span></div>
+</div>
+
+<div class="grid">
+  <section class="card" aria-label="tables">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-i18n="tablesTitle">الجداول والاستيراد</span></h2>
+    <p class="hint" data-i18n="tablesHint">استورد ملف CSV (باقتباس RFC 4180) أو JSON (مصفوفة كائنات)، أو الصق المحتوى مباشرة. بياناتك تبقى على جهازك ولا تُرسل لأي خادم.</p>
+    <label class="fl" for="importName" data-i18n="importName">اسم الجدول الجديد</label>
+    <input type="text" id="importName" dir="ltr" placeholder="my_table" autocomplete="off">
+    <label class="fl" for="importFile" data-i18n="importFile">ملف CSV / JSON</label>
+    <input type="file" id="importFile" accept=".csv,.json,.txt,text/csv,application/json">
+    <label class="fl" for="importText" data-i18n="importPaste">أو الصق CSV / JSON هنا</label>
+    <textarea class="paste" id="importText" placeholder="id,name,city&#10;1,Ali,Baghdad&#10;2,Sara,Basra"></textarea>
+    <div class="row-flex">
+      <button class="primary" id="importBtn" type="button" data-i18n="importBtn">استيراد كجدول</button>
+      <button id="sampleBtn" type="button" data-i18n="sampleBtn">تحميل العيّنة التجريبية</button>
+    </div>
+    <div class="error-box" id="importError" role="alert"></div>
+    <div id="tableList"></div>
+  </section>
+
+  <section class="card" aria-label="editor">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg><span data-i18n="editorTitle">محرر SQL والتنفيذ الحقيقي</span></h2>
+    <p class="hint" data-i18n="editorHint">اضغط مثالاً لتنفيذه فعلاً على العيّنة، أو اكتب استعلامك. التنفيذ بزر التشغيل أو Ctrl+Enter.</p>
+    <div class="chips" id="examples"></div>
+    <textarea class="sql" id="sqlInput" spellcheck="false" aria-label="SQL">SELECT c.name, COUNT(o.id) AS orders_count, SUM(o.quantity * o.price) AS total_spent
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.name
+ORDER BY total_spent DESC;</textarea>
+    <div class="row-flex">
+      <button class="primary" id="runBtn" type="button">▶ <span data-i18n="runBtn">تنفيذ الاستعلام</span></button>
+      <button id="clearBtn" type="button" data-i18n="clearBtn">مسح</button>
+      <button id="exportCsvBtn" type="button" data-i18n="exportCsv">تصدير النتيجة CSV</button>
+      <button id="exportJsonBtn" type="button" data-i18n="exportJson">تصدير النتيجة JSON</button>
+    </div>
+    <div class="error-box" id="errorBox" role="alert"></div>
+    <div class="plan" id="planBox"></div>
+    <div class="result-head"><h3 data-i18n="resultsTitle">النتائج</h3><span id="resultMeta" aria-live="polite"></span></div>
+    <div class="result-wrap" id="resultWrap"><div class="empty-note" data-i18n="noResult">لا نتيجة بعد — نفّذ استعلاماً لتظهر الصفوف الحقيقية هنا.</div></div>
+    <h3 style="margin:18px 0 0;font-size:15px" data-i18n="historyTitle">سجل الاستعلامات (اضغط لإعادة التحميل)</h3>
+    <ul class="history" id="historyList"></ul>
+  </section>
+</div>
+
+<section class="card" aria-label="limits">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span data-i18n="limitsTitle">حدود المحرك بصراحة</span></h2>
+  <div class="limits">
+    <div><b data-i18n="supported">مدعوم فعلياً</b><ul id="supportedList"></ul></div>
+    <div><b data-i18n="notSupported">غير مدعوم في هذه النسخة</b><ul id="notSupportedList"></ul></div>
+  </div>
+  <a class="py-download" href="https://raw.githubusercontent.com/Murtaza-omr/python-sqlite-query-studio/main/sqlite_studio.py" target="_blank" rel="noopener" data-i18n="pyDownload">⬇ تنزيل sqlite_studio.py من مستودع GitHub</a>
+  <p class="hint" style="margin-top:12px" data-i18n="pyNote">للعمل على قواعد SQLite حقيقية (.db) استخدم ملف sqlite_studio.py المرافق (مكتبة بايثون القياسية sqlite3): أوامر demo وimport وquery وschema.</p>
+</section>
+
+<footer class="contact">
+  <div><b data-i18n="credit">المبرمج مرتضى / Programmer Mortada</b></div>
+  <div><span data-i18n="contact">تواصل:</span>
+    <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+    <a href="tel:+17633422732" dir="ltr">+17633422732</a> ·
+    <a href="tel:+447576061496" dir="ltr">+447576061496</a>
+  </div>
+</footer>
+</div>
+
+<button id="sabounaBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabounaPanel">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabounaPanel" role="dialog" aria-label="Sabouna AI" aria-hidden="true">
+  <div class="sab-head">
+    <div class="sab-ball"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></div>
+    <div><b data-i18n="sabName">صابونة AI</b><span data-i18n="sabSub">مساعدك داخل هذا المشروع</span></div>
+    <button class="sab-close" id="sabClose" type="button" aria-label="close">✕</button>
+  </div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="sab-quick" id="sabQuick"></div>
+  <div class="sab-input">
+    <input type="text" id="sabInput" autocomplete="off">
+    <button class="primary" id="sabSend" type="button" data-i18n="sabSend">إرسال</button>
+  </div>
+</div>
+<script>
+'use strict';
+/* ================= I18N ================= */
+const I18N={
+ar:{title:'استوديو استعلامات SQLite ببايثون',subtitle:'محرك SQL علائقي حقيقي يعمل بالكامل في متصفحك على بياناتك: استورد جداول CSV أو JSON واكتب استعلامات SELECT حقيقية مع JOIN وGROUP BY ودوال تجميع.',credit:'المبرمج مرتضى / Programmer Mortada',contact:'تواصل:',
+dashTitle:'لوحة التحكم الحية',dashHint:'كل المؤشرات محسوبة فعلياً من جداولك واستعلاماتك الحالية، وتتحدث مع كل تغيير.',
+chartTitle:'رسم بياني من البيانات الحقيقية',chartTables:'صفوف كل جدول',chartResult:'آخر نتيجة رقمية',logTitle:'سجل الأحداث الحقيقي',
+tablesTitle:'الجداول والاستيراد',tablesHint:'استورد ملف CSV (باقتباس RFC 4180) أو JSON (مصفوفة كائنات)، أو الصق المحتوى مباشرة. بياناتك تبقى على جهازك ولا تُرسل لأي خادم.',
+importName:'اسم الجدول الجديد',importFile:'ملف CSV / JSON',importPaste:'أو الصق CSV / JSON هنا',importBtn:'استيراد كجدول',sampleBtn:'تحميل العيّنة التجريبية',
+editorTitle:'محرر SQL والتنفيذ الحقيقي',editorHint:'اضغط مثالاً لتنفيذه فعلاً على العيّنة، أو اكتب استعلامك. التنفيذ بزر التشغيل أو Ctrl+Enter.',
+runBtn:'تنفيذ الاستعلام',clearBtn:'مسح الاستعلام',exportCsv:'تصدير النتيجة CSV',exportJson:'تصدير النتيجة JSON',
+noResult:'لا نتيجة بعد — نفّذ استعلاماً لتظهر الصفوف الحقيقية هنا.',historyTitle:'سجل الاستعلامات (اضغط لإعادة التحميل)',
+limitsTitle:'حدود المحرك بصراحة',supported:'مدعوم فعلياً',notSupported:'غير مدعوم في هذه النسخة',
+pyNote:'للعمل على قواعد SQLite حقيقية (.db) استخدم ملف sqlite_studio.py المرافق (مكتبة بايثون القياسية sqlite3): أوامر demo وimport وquery وschema.',
+sabName:'صابونة AI',sabSub:'مساعدك داخل هذا المشروع',sabSend:'إرسال',sabPlaceholder:'اسألني عن المشروع أو بياناتك…',
+kTables:'عدد الجداول',kRows:'إجمالي الصفوف',kCols:'إجمالي الأعمدة',kQueries:'استعلامات منفذة',kAvgMs:'متوسط زمن التنفيذ',kLastRows:'صفوف آخر نتيجة',kErrors:'أخطاء SQL',kLargest:'أكبر جدول',
+rowsWord:'صف',colsWord:'عمود',msWord:'ms',none:'—',sampleBadge:'عيّنة اصطناعية',realBadge:'بياناتك',deleteBtn:'حذف',previewBtn:'معاينة الصفوف',hideBtn:'إخفاء',
+sampleBanner:'⚠ الجداول الموسومة «عيّنة اصطناعية» (customers وorders) بيانات تجريبية مولّدة للتجربة فقط وليست بيانات حقيقية. استورد جداولك الخاصة للعمل على بياناتك الفعلية.',
+chartEmpty:'لا جداول بعد — استورد جدولاً أو حمّل العيّنة لتظهر الأعمدة الحقيقية هنا.',
+chartResultEmpty:'لا نتيجة رقمية بعد — نفّذ استعلاماً فيه عمود رقمي أولاً.',
+noTables:'لا جداول بعد. استورد CSV/JSON أو حمّل العيّنة التجريبية.',
+noHistory:'لا استعلامات منفذة بعد.',step1:'حمّل العيّنة أو استورد جدول CSV/JSON خاصاً بك',step2:'اكتب استعلام SELECT أو اضغط مثالاً جاهزاً',step3:'نفّذ وراجع النتائج وصدّرها CSV أو JSON',resultsTitle:'النتائج',zeroRows:'نفّذ الاستعلام بنجاح لكن لا صفوف مطابقة — النتيجة فارغة فعلاً (0 صف). جرّب تخفيف شرط WHERE.',showingFirst:'يُعرض أول {n} صف من {total} في الصفحة — التصدير يشمل كل الصفوف.',chartCol:'العمود المرسوم: {col}',chartTrunc:'يُعرض أول 20 صفاً من {total} في الرسم.',typeNumber:'رقم',typeText:'نص',typeEmpty:'فارغ',noFrom:'(بدون FROM)',pyDownload:'⬇ تنزيل sqlite_studio.py من مستودع GitHub',sabInputLabel:'اكتب سؤالك لصابونة AI',sabCloseLabel:'إغلاق مساعد صابونة AI',sabOpenLabel:'فتح مساعد صابونة AI',langLabel:'Switch to English',sqlLabel:'محرر استعلام SQL',chartModeLabel:'وضع الرسم البياني',planTitle:'خطة التنفيذ (أعداد صفوف حقيقية لكل مرحلة):',
+resultMeta:'النتيجة: {rows} صف × {cols} عمود في {ms} ms',
+supportedList:['SELECT مع أعمدة و* وDISTINCT وأسماء مستعارة AS وتعبيرات حسابية + - * / % وربط نصي ||','FROM مع INNER JOIN وLEFT JOIN وCROSS JOIN وON','WHERE: مقارنات، AND/OR/NOT وأقواس، LIKE مع ESCAPE، IN، BETWEEN، IS [NOT] NULL، وCASE WHEN/ELSE/END','GROUP BY وHAVING ودوال COUNT/SUM/AVG/MIN/MAX','ORDER BY متعدد ASC/DESC وLIMIT/OFFSET','دوال نصية/رقمية: UPPER LOWER LENGTH ABS ROUND COALESCE TRIM','استيراد CSV مقتبس (RFC 4180) وJSON، وتصدير النتيجة CSV/JSON'],
+notSupportedList:['INSERT / UPDATE / DELETE / CREATE (قراءة فقط في المتصفح)','الاستعلامات الفرعية (subqueries) وUNION وCTE (WITH)','دوال النوافذ (window functions) وRIGHT/FULL JOIN','الفهارس والمحفزات — لقاعدة .db حقيقية استخدم sqlite_studio.py']},
+en:{title:'Python SQLite Query Studio',subtitle:'A real relational SQL engine running entirely in your browser on your data: import CSV or JSON tables and write real SELECT queries with JOIN, GROUP BY and aggregates.',credit:'المبرمج مرتضى / Programmer Mortada',contact:'Contact:',
+dashTitle:'Live Dashboard',dashHint:'Every indicator is computed from your actual tables and queries, and updates on every change.',
+chartTitle:'Chart from real data',chartTables:'Rows per table',chartResult:'Last numeric result',logTitle:'Real event log',
+tablesTitle:'Tables & Import',tablesHint:'Import a CSV file (RFC 4180 quoting) or JSON (array of objects), or paste content directly. Your data stays on your device and is never sent to a server.',
+importName:'New table name',importFile:'CSV / JSON file',importPaste:'Or paste CSV / JSON here',importBtn:'Import as table',sampleBtn:'Load demo sample',
+editorTitle:'SQL Editor & Real Execution',editorHint:'Click an example to actually run it on the sample, or write your own query. Run with the button or Ctrl+Enter.',
+runBtn:'Run query',clearBtn:'Clear query',exportCsv:'Export result CSV',exportJson:'Export result JSON',
+noResult:'No result yet — run a query to see real rows here.',historyTitle:'Query history (click to reload)',
+limitsTitle:'Engine limits, honestly',supported:'Actually supported',notSupported:'Not supported in this version',
+pyNote:'For real SQLite database files (.db) use the companion sqlite_studio.py (Python standard library sqlite3): demo, import, query and schema commands.',
+sabName:'Sabouna AI',sabSub:'Your assistant inside this project',sabSend:'Send',sabPlaceholder:'Ask me about the project or your data…',
+kTables:'Tables',kRows:'Total rows',kCols:'Total columns',kQueries:'Queries run',kAvgMs:'Avg execution time',kLastRows:'Last result rows',kErrors:'SQL errors',kLargest:'Largest table',
+rowsWord:'rows',colsWord:'columns',msWord:'ms',none:'—',sampleBadge:'synthetic sample',realBadge:'your data',deleteBtn:'Delete',previewBtn:'Preview rows',hideBtn:'Hide',
+sampleBanner:'⚠ Tables tagged “synthetic sample” (customers, orders) are generated demo data only, not real data. Import your own tables to work on your actual data.',
+chartEmpty:'No tables yet — import a table or load the sample to see real bars here.',
+chartResultEmpty:'No numeric result yet — run a query with a numeric column first.',
+noTables:'No tables yet. Import CSV/JSON or load the demo sample.',
+noHistory:'No queries run yet.',step1:'Load the sample or import your own CSV/JSON table',step2:'Write a SELECT query or click a ready example',step3:'Run it, review the results and export CSV or JSON',resultsTitle:'Results',zeroRows:'The query ran successfully but matched no rows — the result really is empty (0 rows). Try loosening the WHERE condition.',showingFirst:'Showing the first {n} of {total} rows on the page — export includes every row.',chartCol:'Plotted column: {col}',chartTrunc:'Chart shows the first 20 of {total} rows.',typeNumber:'number',typeText:'text',typeEmpty:'empty',noFrom:'(no FROM)',pyDownload:'⬇ Download sqlite_studio.py from the GitHub repository',sabInputLabel:'Type your question for Sabouna AI',sabCloseLabel:'Close the Sabouna AI assistant',sabOpenLabel:'Open the Sabouna AI assistant',langLabel:'التبديل إلى العربية',sqlLabel:'SQL query editor',chartModeLabel:'Chart mode',planTitle:'Execution plan (real row counts per stage):',
+resultMeta:'Result: {rows} rows × {cols} columns in {ms} ms',
+supportedList:['SELECT with columns, *, DISTINCT, AS aliases, arithmetic + - * / % and || concatenation','FROM with INNER JOIN, LEFT JOIN, CROSS JOIN and ON','WHERE: comparisons, AND/OR/NOT with parentheses, LIKE with ESCAPE, IN, BETWEEN, IS [NOT] NULL, and CASE WHEN/ELSE/END','GROUP BY, HAVING and COUNT/SUM/AVG/MIN/MAX aggregates','Multi-key ORDER BY ASC/DESC and LIMIT/OFFSET','Scalar functions: UPPER LOWER LENGTH ABS ROUND COALESCE TRIM','Quoted CSV import (RFC 4180) and JSON, result export to CSV/JSON'],
+notSupportedList:['INSERT / UPDATE / DELETE / CREATE (read-only in the browser)','Subqueries, UNION and CTEs (WITH)','Window functions and RIGHT/FULL JOIN','Indexes and triggers — for a real .db file use sqlite_studio.py']}
+};
+let lang=localStorage.getItem('sqlite-studio-lang')||'ar';
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;}
+
+/*ENGINE-START*/
+/* ============ Real SQL engine (SELECT subset, SQLite-like semantics) ============ */
+class SqlError extends Error{
+  constructor(en,ar,pos){super(en);this.en=en;this.ar=ar;this.pos=(pos==null?-1:pos);}
+}
+/* Number carrying SQLite integer/real distinction (7/2=3 but 7.0/2=3.5). */
+class SqlNum extends Number{
+  constructor(v,isInt){super(v);this.isInt=!!isInt;}
+}
+function isNumVal(v){return typeof v==='number'||v instanceof SqlNum;}
+function numVal(v){return v instanceof SqlNum?Number(v):v;}
+function wrapNum(v,isInt){if(typeof v!=='number'||Number.isNaN(v))return null;return new SqlNum(v,isInt);}
+function normalizeVal(v){
+  if(v===undefined||v===null)return null;
+  if(typeof v==='boolean')return v?1:0;
+  if(isNumVal(v)&&Number.isNaN(numVal(v)))return null;
+  return v;
+}
+function unwrapVal(v){
+  v=normalizeVal(v);
+  if(v instanceof SqlNum)return Number(v);
+  return v;
+}
+const KEYWORDS=new Set(['SELECT','FROM','WHERE','GROUP','BY','HAVING','ORDER','LIMIT','OFFSET','JOIN','INNER','LEFT','RIGHT','FULL','OUTER','CROSS','ON','AS','DISTINCT','AND','OR','NOT','LIKE','IN','BETWEEN','IS','NULL','ASC','DESC','TRUE','FALSE','CASE','WHEN','THEN','ELSE','END','ESCAPE']);
+function tokenize(sql){
+  if(sql.length>30000)throw new SqlError('Query is too long (over 30,000 characters) — split it into smaller queries','الاستعلام طويل جداً (أكثر من 30000 حرف) — قسّمه إلى استعلامات أصغر');
+  const toks=[];let i=0;const n=sql.length;
+  while(i<n){
+    const c=sql[i];
+    if(c===' '||c==='\t'||c==='\n'||c==='\r'){i++;continue;}
+    if(c==='-'&&sql[i+1]==='-'){while(i<n&&sql[i]!=='\n')i++;continue;}
+    if(c==='/'&&sql[i+1]==='*'){const end=sql.indexOf('*/',i+2);if(end<0)throw new SqlError('Unterminated comment','تعليق غير مغلق',i);i=end+2;continue;}
+    if(c==="'"){let j=i+1,val='';let closed=false;
+      while(j<n){if(sql[j]==="'"){if(sql[j+1]==="'"){val+="'";j+=2;}else{closed=true;j++;break;}}else{val+=sql[j];j++;}}
+      if(!closed)throw new SqlError('Unterminated string literal','نص غير مغلق بعلامة اقتباس',i);
+      toks.push({type:'str',value:val,pos:i});i=j;continue;}
+    if(c==='"'||c==='`'){const q=c;let j=sql.indexOf(q,i+1);if(j<0)throw new SqlError('Unterminated quoted identifier','معرّف مقتبس غير مغلق',i);
+      toks.push({type:'ident',value:sql.slice(i+1,j),pos:i});i=j+1;continue;}
+    if(c==='['){let j=sql.indexOf(']',i+1);if(j<0)throw new SqlError('Unterminated [identifier]','معرّف [ ] غير مغلق',i);
+      toks.push({type:'ident',value:sql.slice(i+1,j),pos:i});i=j+1;continue;}
+    if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(sql[i+1]||''))){
+      let j=i;while(j<n&&/[0-9.]/.test(sql[j]))j++;
+      if(sql[j]==='e'||sql[j]==='E'){let k=j+1;if(sql[k]==='+'||sql[k]==='-')k++;if(/[0-9]/.test(sql[k]||'')){while(k<n&&/[0-9]/.test(sql[k]))k++;j=k;}}
+      const txt=sql.slice(i,j);const val=Number(txt);
+      if(Number.isNaN(val))throw new SqlError('Invalid number: '+txt,'رقم غير صالح: '+txt,i);
+      if(!Number.isFinite(val))throw new SqlError('Number out of range: '+txt,'رقم خارج النطاق: '+txt,i);
+      toks.push({type:'num',value:val,isInt:!/[.eE]/.test(txt),pos:i});i=j;continue;}
+    if(/[\p{L}_]/u.test(c)){let j=i;while(j<n&&/[\p{L}\p{N}_$]/u.test(sql[j]))j++;
+      const word=sql.slice(i,j);const up=word.toUpperCase();
+      if(KEYWORDS.has(up))toks.push({type:'kw',value:up,pos:i});
+      else toks.push({type:'ident',value:word,pos:i});
+      i=j;continue;}
+    const two=sql.slice(i,i+2);
+    if(['<=','>=','<>','!=','||'].includes(two)){toks.push({type:'op',value:two,pos:i});i+=2;continue;}
+    if('=<>+-*/%(),.;'.includes(c)){toks.push({type:'op',value:c,pos:i});i++;continue;}
+    throw new SqlError('Unexpected character: '+c,'حرف غير متوقع: '+c,i);
+  }
+  if(toks.length>8000)throw new SqlError('Query is too complex (over 8,000 tokens) — simplify it','الاستعلام معقّد جداً (أكثر من 8000 رمز) — بسّطه');
+  toks.push({type:'eof',value:'',pos:n});
+  return toks;
+}
+class Parser{
+  constructor(sql){this.toks=tokenize(sql);this.i=0;this.sql=sql;this.depth=0;}
+  peek(){return this.toks[this.i];}
+  next(){return this.toks[this.i++];}
+  isKw(kw){const p=this.peek();return p.type==='kw'&&p.value===kw;}
+  isOp(op){const p=this.peek();return p.type==='op'&&p.value===op;}
+  eatKw(kw){if(this.isKw(kw)){this.i++;return true;}return false;}
+  eatOp(op){if(this.isOp(op)){this.i++;return true;}return false;}
+  expectKw(kw){if(!this.eatKw(kw))this.fail('Expected '+kw,'كان متوقعاً '+kw);}
+  expectOp(op){if(!this.eatOp(op))this.fail("Expected '"+op+"'","كان متوقعاً '"+op+"'");}
+  fail(en,ar){const p=this.peek();const near=p.type==='eof'?' (end of query)':' near "'+String(p.value).slice(0,24)+'"';
+    const nearAr=p.type==='eof'?' (نهاية الاستعلام)':' قرب "'+String(p.value).slice(0,24)+'"';
+    throw new SqlError(en+near,ar+nearAr,p.pos);}
+  enter(){if(++this.depth>120)throw new SqlError('Expression is nested too deeply — simplify the query','التعبير متداخل بعمق زائد — بسّط الاستعلام');}
+  leave(){this.depth--;}
+  parseQuery(){
+    if(!this.isKw('SELECT')){
+      const p=this.peek();
+      throw new SqlError('Only SELECT queries are supported in the browser engine (got "'+(p.value||'empty')+'"). For writes use sqlite_studio.py on a real .db file.',
+        'المحرك في المتصفح يدعم استعلامات SELECT فقط (وصل "'+(p.value||'فارغ')+'"). للكتابة استخدم sqlite_studio.py على قاعدة .db حقيقية.',p.pos);
+    }
+    this.next();
+    const q={distinct:false,select:[],from:null,joins:[],where:null,groupBy:[],having:null,orderBy:[],limit:null,offset:0};
+    q.distinct=this.eatKw('DISTINCT');
+    q.select=this.parseSelectList();
+    if(this.eatKw('FROM')){
+      q.from=this.parseTableRef();
+      while(true){
+        let jt=null;
+        if(this.isKw('JOIN')||this.isKw('INNER')){this.eatKw('INNER');this.expectKw('JOIN');jt='inner';}
+        else if(this.isKw('LEFT')){this.next();this.eatKw('OUTER');this.expectKw('JOIN');jt='left';}
+        else if(this.isKw('CROSS')){this.next();this.expectKw('JOIN');jt='cross';}
+        else if(this.isKw('RIGHT')||this.isKw('FULL')){this.fail('RIGHT/FULL JOIN is not supported in this engine subset','RIGHT/FULL JOIN غير مدعوم في هذا المحرك');}
+        else break;
+        const ref=this.parseTableRef();
+        let on=null;
+        if(jt!=='cross'){this.expectKw('ON');on=this.parseExpr();}
+        q.joins.push({type:jt,ref,on});
+      }
+    }
+    if(this.eatKw('WHERE'))q.where=this.parseExpr();
+    if(this.eatKw('GROUP')){this.expectKw('BY');q.groupBy=this.parseExprList();}
+    if(this.eatKw('HAVING'))q.having=this.parseExpr();
+    if(this.eatKw('ORDER')){this.expectKw('BY');
+      do{const e=this.parseExpr();let dir='asc';
+        if(this.eatKw('DESC'))dir='desc';else this.eatKw('ASC');
+        q.orderBy.push({expr:e,dir});}while(this.eatOp(','));
+    }
+    if(this.eatKw('LIMIT')){
+      const a=this.parseLimitInt();
+      if(this.eatOp(',')){q.offset=a;q.limit=this.parseLimitInt();}
+      else{q.limit=a;if(this.eatKw('OFFSET'))q.offset=this.parseLimitInt();}
+    }else if(this.eatKw('OFFSET')){q.offset=this.parseLimitInt();}
+    this.eatOp(';');
+    if(this.peek().type!=='eof')this.fail('Unexpected extra input after end of query','إدخال إضافي غير متوقع بعد نهاية الاستعلام');
+    return q;
+  }
+  parseLimitInt(){
+    const p=this.next();
+    if(p.type!=='num'||!Number.isInteger(p.value)||p.value<0)
+      throw new SqlError('LIMIT/OFFSET needs a non-negative integer','LIMIT/OFFSET يحتاج عدداً صحيحاً غير سالب',p.pos);
+    return p.value;
+  }
+  parseTableRef(){
+    const p=this.next();
+    if(p.type!=='ident')throw new SqlError('Expected a table name','كان متوقعاً اسم جدول',p.pos);
+    let alias=p.value;
+    if(this.eatKw('AS')){const a=this.next();if(a.type!=='ident')throw new SqlError('Expected table alias after AS','كان متوقعاً اسم مستعار بعد AS',a.pos);alias=a.value;}
+    else if(this.peek().type==='ident'){alias=this.next().value;}
+    return {name:p.value,alias,pos:p.pos};
+  }
+  parseSelectList(){
+    const items=[];
+    do{
+      if(this.isOp('*')){this.next();items.push({star:true,table:null});continue;}
+      if(this.peek().type==='ident'&&this.toks[this.i+1]&&this.toks[this.i+1].value==='.'&&this.toks[this.i+2]&&this.toks[this.i+2].value==='*'){
+        items.push({star:true,table:this.next().value});this.next();this.next();continue;
+      }
+      const expr=this.parseExpr();
+      let alias=null;
+      if(this.eatKw('AS')){const a=this.peek();
+        if(a.type==='ident'||a.type==='str'){alias=this.next().value;}
+        else this.fail('Expected alias after AS','كان متوقعاً اسم مستعار بعد AS');}
+      else if(this.peek().type==='ident'){alias=this.next().value;}
+      items.push({star:false,expr,alias});
+    }while(this.eatOp(','));
+    return items;
+  }
+  parseExprList(){const l=[];do{l.push(this.parseExpr());}while(this.eatOp(','));return l;}
+  parseExpr(){return this.parseOr();}
+  parseOr(){let l=this.parseAnd();while(this.eatKw('OR')){l={k:'bin',op:'OR',l,r:this.parseAnd()};}return l;}
+  parseAnd(){let l=this.parseNot();while(this.eatKw('AND')){l={k:'bin',op:'AND',l,r:this.parseNot()};}return l;}
+  parseNot(){if(this.eatKw('NOT')){this.enter();const e=this.parseNot();this.leave();return {k:'not',e};}return this.parseComparison();}
+  parseComparison(){
+    const l=this.parseAdditive();
+    const neg=this.eatKw('NOT');
+    if(this.eatKw('LIKE')){
+      const pat=this.parseAdditive();
+      let escape=null;
+      if(this.eatKw('ESCAPE'))escape=this.parseAdditive();
+      return {k:'like',e:l,pat,escape,neg};
+    }
+    if(this.eatKw('IN')){
+      this.expectOp('(');
+      if(this.isKw('SELECT'))this.fail('Subqueries in IN (...) are not supported in this subset','الاستعلامات الفرعية داخل IN غير مدعومة');
+      const list=this.parseExprList();this.expectOp(')');
+      return {k:'in',e:l,list,neg};
+    }
+    if(this.eatKw('BETWEEN')){const lo=this.parseAdditive();this.expectKw('AND');const hi=this.parseAdditive();
+      return {k:'between',e:l,lo,hi,neg};}
+    if(neg)this.fail('Expected LIKE, IN or BETWEEN after NOT','كان متوقعاً LIKE أو IN أو BETWEEN بعد NOT');
+    if(this.eatKw('IS')){const n=this.eatKw('NOT');this.expectKw('NULL');return {k:'isnull',e:l,neg:n};}
+    const p=this.peek();
+    if(p.type==='op'&&['=','!=','<>','<','<=','>','>='].includes(p.value)){
+      this.next();return {k:'bin',op:p.value,l,r:this.parseAdditive()};
+    }
+    return l;
+  }
+  parseAdditive(){let l=this.parseMultiplicative();
+    while(this.isOp('+')||this.isOp('-')){const op=this.next().value;l={k:'bin',op,l,r:this.parseMultiplicative()};}return l;}
+  parseMultiplicative(){let l=this.parseConcat();
+    while(this.isOp('*')||this.isOp('/')||this.isOp('%')){const op=this.next().value;l={k:'bin',op,l,r:this.parseConcat()};}return l;}
+  /* SQLite: || binds tighter than * / % + - */
+  parseConcat(){let l=this.parseUnary();
+    while(this.isOp('||')){this.next();l={k:'bin',op:'||',l,r:this.parseUnary()};}return l;}
+  parseUnary(){
+    if(this.eatOp('-')){this.enter();const e=this.parseUnary();this.leave();return {k:'neg',e};}
+    if(this.eatOp('+'))return this.parseUnary();
+    return this.parsePrimary();
+  }
+  parsePrimary(){
+    const p=this.next();
+    if(p.type==='num')return {k:'lit',v:p.value,isInt:p.isInt};
+    if(p.type==='str')return {k:'lit',v:p.value};
+    if(p.type==='kw'&&p.value==='NULL')return {k:'lit',v:null};
+    if(p.type==='kw'&&p.value==='TRUE')return {k:'lit',v:1,isInt:true};
+    if(p.type==='kw'&&p.value==='FALSE')return {k:'lit',v:0,isInt:true};
+    if(p.type==='kw'&&p.value==='CASE'){
+      this.enter();
+      let base=null;
+      if(!this.isKw('WHEN'))base=this.parseExpr();
+      const whens=[];
+      while(this.eatKw('WHEN')){
+        const cond=this.parseExpr();this.expectKw('THEN');const val=this.parseExpr();
+        whens.push({cond,val});
+      }
+      if(!whens.length)this.fail('CASE needs at least one WHEN','CASE تحتاج WHEN واحدة على الأقل');
+      let els=null;
+      if(this.eatKw('ELSE'))els=this.parseExpr();
+      this.expectKw('END');
+      this.leave();
+      return {k:'case',base,whens,els,pos:p.pos};
+    }
+    if(p.type==='op'&&p.value==='('){
+      if(this.isKw('SELECT'))this.fail('Subqueries are not supported in this subset','الاستعلامات الفرعية غير مدعومة في هذا المحرك');
+      this.enter();const e=this.parseExpr();this.leave();this.expectOp(')');return e;
+    }
+    if(p.type==='ident'){
+      if(this.isOp('(')){
+        this.next();this.enter();
+        let star=false,distinct=false;const args=[];
+        if(this.eatOp('*'))star=true;
+        else{distinct=this.eatKw('DISTINCT');if(!this.isOp(')')){do{args.push(this.parseExpr());}while(this.eatOp(','));}}
+        this.expectOp(')');this.leave();
+        return {k:'func',name:p.value.toUpperCase(),args,star,distinct,pos:p.pos};
+      }
+      if(this.eatOp('.')){
+        const c=this.next();
+        if(c.type!=='ident')throw new SqlError('Expected column name after "."','كان متوقعاً اسم عمود بعد "."',c.pos);
+        return {k:'col',table:p.value,name:c.value,pos:p.pos};
+      }
+      return {k:'col',table:null,name:p.value,pos:p.pos};
+    }
+    throw new SqlError('Unexpected token "'+(p.value||'end of query')+'" in expression','رمز غير متوقع "'+(p.value||'نهاية الاستعلام')+'" في التعبير',p.pos);
+  }
+}
+
+const AGGS=new Set(['COUNT','SUM','AVG','MIN','MAX']);
+const SCALARS=new Set(['UPPER','LOWER','LENGTH','ABS','ROUND','COALESCE','TRIM']);
+const FUNC_ARITY={UPPER:[1,1],LOWER:[1,1],LENGTH:[1,1],ABS:[1,1],ROUND:[1,2],TRIM:[1,2],COALESCE:[2,Infinity],COUNT:[1,1],SUM:[1,1],AVG:[1,1],MIN:[1,Infinity],MAX:[1,Infinity]};
+function isAggFunc(e){
+  if(e.k!=='func'||!AGGS.has(e.name))return false;
+  if((e.name==='MIN'||e.name==='MAX')&&e.args.length>=2)return false; /* scalar min/max */
+  return true;
+}
+function childExprs(e){
+  const out=[];
+  if(!e||typeof e!=='object')return out;
+  for(const key of ['l','r','e','pat','lo','hi','escape','base','els'])if(e[key])out.push(e[key]);
+  if(e.args)out.push(...e.args);
+  if(e.list)out.push(...e.list);
+  if(e.whens)for(const w of e.whens){out.push(w.cond,w.val);}
+  return out;
+}
+function containsAgg(e){
+  const stack=[e];
+  while(stack.length){
+    const x=stack.pop();
+    if(!x||typeof x!=='object')continue;
+    if(isAggFunc(x))return true;
+    stack.push(...childExprs(x));
+  }
+  return false;
+}
+function checkAstDepth(roots){
+  const stack=roots.filter(Boolean).map(e=>[e,0]);
+  while(stack.length){
+    const [e,d]=stack.pop();
+    if(d>300)throw new SqlError('Expression is too deep/long — simplify the query','التعبير عميق/طويل جداً — بسّط الاستعلام');
+    for(const c of childExprs(e))stack.push([c,d+1]);
+  }
+}
+function toNumInfo(v){
+  v=normalizeVal(v);
+  if(v===null)return {value:0,isInt:true};
+  if(isNumVal(v))return {value:numVal(v),isInt:(v instanceof SqlNum)?v.isInt:Number.isInteger(v)};
+  if(typeof v==='boolean')return {value:v?1:0,isInt:true};
+  const m=String(v).trim().match(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);
+  if(!m)return {value:0,isInt:false};
+  const value=Number(m[0]);
+  return {value:Number.isNaN(value)?0:value,isInt:!/[.eE]/.test(m[0])};
+}
+function toNum(v){return toNumInfo(v).value;}
+function truthy(v){
+  v=normalizeVal(v);
+  if(v===null)return false;
+  if(isNumVal(v))return numVal(v)!==0;
+  return toNum(v)!==0; /* '1' is true, 'abc'/'0' false — SQLite numeric conversion */
+}
+const FULL_NUM_RE=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+function affinityPair(a,b){
+  /* Numeric affinity: a fully-numeric text compared with a number converts to a number. */
+  if(isNumVal(a)&&typeof b==='string'&&FULL_NUM_RE.test(b.trim()))return [a,Number(b.trim())];
+  if(isNumVal(b)&&typeof a==='string'&&FULL_NUM_RE.test(a.trim()))return [Number(a.trim()),b];
+  return [a,b];
+}
+function compareCodePoints(a,b){
+  const aa=[...a],bb=[...b];
+  const n=Math.min(aa.length,bb.length);
+  for(let i=0;i<n;i++){
+    const d=aa[i].codePointAt(0)-bb[i].codePointAt(0);
+    if(d!==0)return d<0?-1:1;
+  }
+  return aa.length===bb.length?0:(aa.length<bb.length?-1:1);
+}
+function compareVals(a,b){
+  a=normalizeVal(a);b=normalizeVal(b);
+  [a,b]=affinityPair(a,b);
+  const ra=isNumVal(a)?0:1,rb=isNumVal(b)?0:1;
+  if(ra!==rb)return ra<rb?-1:1;
+  if(ra===0){const x=numVal(a),y=numVal(b);return x<y?-1:(x>y?1:0);}
+  return compareCodePoints(String(a),String(b));
+}
+function strictKey(v){
+  v=normalizeVal(v);
+  if(v===null)return 'null';
+  if(isNumVal(v))return 'n:'+numVal(v);
+  return 's:'+v;
+}
+function joinKey(v){
+  v=normalizeVal(v);
+  if(v===null)return null;
+  if(isNumVal(v))return 'n:'+numVal(v);
+  if(typeof v==='string'&&FULL_NUM_RE.test(v.trim()))return 'n:'+Number(v.trim());
+  return 's:'+v;
+}
+function resolveColumn(tables,table,name,pos,aliasMap,aliasFirst){
+  const nl=name.toLowerCase();
+  if(table){
+    const tl=table.toLowerCase();
+    const t=tables.find(x=>x.alias.toLowerCase()===tl);
+    if(!t)throw new SqlError('Unknown table or alias: '+table,'جدول أو اسم مستعار غير معروف: '+table,pos);
+    const col=t.columns.find(c=>c.name.toLowerCase()===nl);
+    if(!col)throw new SqlError('Unknown column: '+table+'.'+name,'عمود غير معروف: '+table+'.'+name,pos);
+    return {kind:'col',table:t,col};
+  }
+  if(aliasFirst&&aliasMap&&Object.prototype.hasOwnProperty.call(aliasMap,nl))
+    return {kind:'alias',expr:aliasMap[nl]};
+  const hits=[];
+  for(const t of tables){
+    const col=t.columns.find(c=>c.name.toLowerCase()===nl);
+    if(col)hits.push({table:t,col});
+  }
+  if(hits.length>1)throw new SqlError('Ambiguous column: '+name+' (qualify it with a table alias)','عمود غامض: '+name+' (حدّده باسم الجدول المستعار)',pos);
+  if(hits.length===1)return {kind:'col',table:hits[0].table,col:hits[0].col};
+  if(aliasMap&&Object.prototype.hasOwnProperty.call(aliasMap,nl))
+    return {kind:'alias',expr:aliasMap[nl]};
+  throw new SqlError('Unknown column: '+name,'عمود غير معروف: '+name,pos);
+}
+function validateExpr(e,tables,opts){
+  if(!e)return;
+  opts=opts||{};
+  switch(e.k){
+    case 'lit':return;
+    case 'col':resolveColumn(tables,e.table,e.name,e.pos,opts.aliasMap,opts.aliasFirst);return;
+    case 'func':{
+      const known=AGGS.has(e.name)||SCALARS.has(e.name);
+      if(!known)throw new SqlError('Unknown function: '+e.name+'(). Supported aggregates: COUNT SUM AVG MIN MAX; scalar: UPPER LOWER LENGTH ABS ROUND COALESCE TRIM',
+        'دالة غير معروفة: '+e.name+'(). التجميع المدعوم: COUNT SUM AVG MIN MAX؛ والنصية/الرقمية: UPPER LOWER LENGTH ABS ROUND COALESCE TRIM',e.pos);
+      if(e.star&&e.name!=='COUNT')
+        throw new SqlError('Wrong number of arguments to function '+e.name+'()','عدد وسائط خاطئ للدالة '+e.name+'()',e.pos);
+      if(e.distinct&&!isAggFunc(e))
+        throw new SqlError('DISTINCT is only allowed in aggregate functions (COUNT/SUM/AVG/MIN/MAX)','DISTINCT مسموح فقط داخل دوال التجميع (COUNT/SUM/AVG/MIN/MAX)',e.pos);
+      if(!e.star){
+        const arity=FUNC_ARITY[e.name];
+        if(e.args.length<arity[0]||e.args.length>arity[1])
+          throw new SqlError('Wrong number of arguments to function '+e.name+'()','عدد وسائط خاطئ للدالة '+e.name+'()',e.pos);
+      }
+      if(isAggFunc(e)){
+        if(opts.inAgg)throw new SqlError('Aggregate functions cannot be nested: '+e.name+'()','لا يمكن تداخل دوال التجميع: '+e.name+'()',e.pos);
+        if(!opts.allowAgg)throw new SqlError('Misuse of aggregate function '+e.name+'() here — aggregates belong in SELECT/HAVING/ORDER BY of an aggregate query',
+          'استخدام خاطئ لدالة التجميع '+e.name+'() هنا — مكانها SELECT/HAVING/ORDER BY في استعلام تجميعي',e.pos);
+        for(const a of e.args)validateExpr(a,tables,{aliasMap:null,aliasFirst:false,allowAgg:false,inAgg:true});
+      }else{
+        for(const a of e.args)validateExpr(a,tables,opts);
+      }
+      return;
+    }
+    default:
+      for(const c of childExprs(e))validateExpr(c,tables,opts);
+  }
+}
+function lookupCol(ctx,table,name,pos){
+  const r=resolveColumn(ctx.tables,table,name,pos,ctx.aliasMap,ctx.aliasFirst);
+  if(r.kind==='alias'){
+    return evalExpr(r.expr,{tables:ctx.tables,row:ctx.row,groupRows:ctx.groupRows,aliasMap:null,aliasFirst:false});
+  }
+  return ctx.row[r.table.alias.toLowerCase()+'.'+r.col.name.toLowerCase()];
+}
+function evalAgg(e,ctx){
+  const rows=ctx.groupRows||[];
+  if(e.name==='COUNT'&&e.star)return rows.length;
+  let vals=rows.map(r=>normalizeVal(evalExpr(e.args[0],{tables:ctx.tables,row:r,groupRows:null})))
+    .filter(v=>v!==null);
+  if(e.distinct){const seen=new Set();vals=vals.filter(v=>{const k=strictKey(v);if(seen.has(k))return false;seen.add(k);return true;});}
+  if(e.name==='COUNT')return vals.length;
+  if(vals.length===0)return null;
+  if(e.name==='SUM'){
+    let s=0,allInt=true;
+    for(const v of vals){const info=toNumInfo(v);s+=info.value;if(!info.isInt)allInt=false;}
+    return wrapNum(s,allInt);
+  }
+  if(e.name==='AVG')return wrapNum(vals.reduce((s,v)=>s+toNum(v),0)/vals.length,false);
+  if(e.name==='MIN')return vals.reduce((m,v)=>compareVals(v,m)<0?v:m);
+  if(e.name==='MAX')return vals.reduce((m,v)=>compareVals(v,m)>0?v:m);
+  throw new SqlError('Unknown aggregate: '+e.name,'دالة تجميع غير معروفة: '+e.name,e.pos);
+}
+function formatForConcat(v){
+  v=normalizeVal(v);
+  if(v instanceof SqlNum&&!v.isInt&&Number.isInteger(Number(v)))return Number(v).toFixed(1);
+  return String(unwrapVal(v));
+}
+function likeMatch(value,pattern,escapeVal,pos){
+  let esc=null;
+  if(escapeVal!==undefined){
+    if(escapeVal===null)return null;
+    const escStr=String(unwrapVal(escapeVal));
+    if([...escStr].length!==1)
+      throw new SqlError('ESCAPE expression must be a single character','تعبير ESCAPE يجب أن يكون حرفاً واحداً',pos);
+    esc=[...escStr][0];
+  }
+  const chars=[...String(unwrapVal(pattern))];
+  let rx='^';
+  for(let i=0;i<chars.length;i++){
+    const ch=chars[i];
+    if(esc!==null&&ch===esc){
+      if(i+1>=chars.length)return 0; /* trailing escape never matches (SQLite) */
+      const lit=chars[++i];
+      rx+=asciiFoldClass(lit);
+    }else if(ch==='%')rx+='[\\s\\S]*';
+    else if(ch==='_')rx+='[\\s\\S]';
+    else rx+=asciiFoldClass(ch);
+  }
+  rx+='$';
+  return new RegExp(rx,'u').test(String(unwrapVal(value)))?1:0;
+}
+function asciiFoldClass(ch){
+  if(/^[a-z]$/.test(ch))return '['+ch+ch.toUpperCase()+']';
+  if(/^[A-Z]$/.test(ch))return '['+ch.toLowerCase()+ch+']';
+  return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+}
+function and3(l,r){
+  if((l!==null&&!truthy(l))||(r!==null&&!truthy(r)))return 0;
+  if(l===null||r===null)return null;
+  return 1;
+}
+function or3(l,r){
+  if((l!==null&&truthy(l))||(r!==null&&truthy(r)))return 1;
+  if(l===null||r===null)return null;
+  return 0;
+}
+function evalExpr(e,ctx){
+  let result;
+  switch(e.k){
+    case 'lit':result=(typeof e.v==='number')?wrapNum(e.v,e.isInt):e.v;break;
+    case 'col':result=lookupCol(ctx,e.table,e.name,e.pos);break;
+    case 'neg':{const v=evalExpr(e.e,ctx);if(normalizeVal(v)===null){result=null;break;}
+      const info=toNumInfo(v);result=wrapNum(-info.value,info.isInt);break;}
+    case 'not':{const v=normalizeVal(evalExpr(e.e,ctx));result=v===null?null:(truthy(v)?0:1);break;}
+    case 'isnull':{const v=normalizeVal(evalExpr(e.e,ctx));const r=(v===null);result=(e.neg?!r:r)?1:0;break;}
+    case 'case':{
+      result=null;
+      if(e.base){
+        const bv=normalizeVal(evalExpr(e.base,ctx));
+        let matched=false;
+        for(const w of e.whens){
+          const wv=normalizeVal(evalExpr(w.cond,ctx));
+          if(bv!==null&&wv!==null&&compareVals(bv,wv)===0){result=evalExpr(w.val,ctx);matched=true;break;}
+        }
+        if(!matched&&e.els)result=evalExpr(e.els,ctx);
+      }else{
+        let matched=false;
+        for(const w of e.whens){
+          if(truthy(evalExpr(w.cond,ctx))){result=evalExpr(w.val,ctx);matched=true;break;}
+        }
+        if(!matched&&e.els)result=evalExpr(e.els,ctx);
+      }
+      break;}
+    case 'like':{
+      const v=normalizeVal(evalExpr(e.e,ctx)),p=normalizeVal(evalExpr(e.pat,ctx));
+      const esc=e.escape?normalizeVal(evalExpr(e.escape,ctx)):undefined;
+      if(v===null||p===null){result=null;break;}
+      const r=likeMatch(v,p,esc,e.pos);
+      result=r===null?null:(e.neg?(r?0:1):r);break;}
+    case 'in':{
+      const v=normalizeVal(evalExpr(e.e,ctx));let sawNull=(v===null);let found=false;
+      for(const item of e.list){const iv=normalizeVal(evalExpr(item,ctx));
+        if(iv===null){sawNull=true;continue;}
+        if(v!==null&&compareVals(v,iv)===0){found=true;break;}}
+      if(found)result=e.neg?0:1;
+      else if(sawNull)result=null;
+      else result=e.neg?1:0;
+      break;}
+    case 'between':{
+      const v=normalizeVal(evalExpr(e.e,ctx)),lo=normalizeVal(evalExpr(e.lo,ctx)),hi=normalizeVal(evalExpr(e.hi,ctx));
+      const r1=(v===null||lo===null)?null:(compareVals(v,lo)>=0?1:0);
+      const r2=(v===null||hi===null)?null:(compareVals(v,hi)<=0?1:0);
+      const r=and3(r1,r2);
+      result=r===null?null:(e.neg?(r?0:1):r);break;}
+    case 'func':{
+      if(isAggFunc(e)){
+        if(!ctx.groupRows)throw new SqlError('Misuse of aggregate function '+e.name+'()','استخدام خاطئ لدالة التجميع '+e.name+'()',e.pos);
+        result=evalAgg(e,ctx);break;
+      }
+      const args=e.args.map(a=>normalizeVal(evalExpr(a,ctx)));
+      switch(e.name){
+        case 'MIN':case 'MAX':{
+          if(args.some(a=>a===null)){result=null;break;}
+          result=args.reduce((m,v)=>e.name==='MIN'?(compareVals(v,m)<0?v:m):(compareVals(v,m)>0?v:m));
+          break;}
+        case 'UPPER':result=args[0]===null?null:String(unwrapVal(args[0])).replace(/[a-z]/g,c=>c.toUpperCase());break;
+        case 'LOWER':result=args[0]===null?null:String(unwrapVal(args[0])).replace(/[A-Z]/g,c=>c.toLowerCase());break;
+        case 'TRIM':{
+          if(args[0]===null||(args.length>1&&args[1]===null)){result=null;break;}
+          const chars=args.length>1?new Set([...String(unwrapVal(args[1]))]):new Set([' ']);
+          const cps=[...String(unwrapVal(args[0]))];
+          let a=0,b=cps.length;
+          while(a<b&&chars.has(cps[a]))a++;
+          while(b>a&&chars.has(cps[b-1]))b--;
+          result=cps.slice(a,b).join('');break;}
+        case 'LENGTH':result=args[0]===null?null:[...String(unwrapVal(args[0]))].length;break;
+        case 'ABS':{if(args[0]===null){result=null;break;}
+          const info=toNumInfo(args[0]);
+          result=wrapNum(Math.abs(info.value),typeof args[0]==='string'?info.isInt&&/^[+-]?\d+$/.test(String(args[0]).trim()):info.isInt);
+          if(typeof args[0]==='string'&&toNumInfo(args[0]).value===0&&!/^[+-]?(\d|\.)/.test(String(args[0]).trim()))result=wrapNum(0,false);
+          break;}
+        case 'ROUND':{
+          if(args[0]===null||(args.length>1&&args[1]===null)){result=null;break;}
+          let d=args.length>1?Math.trunc(toNum(args[1])):0;
+          if(d<0)d=0;
+          const x=toNum(args[0]);
+          if(d>15){result=wrapNum(x,false);break;}
+          const f=Math.pow(10,d);
+          result=wrapNum(Math.sign(x)*Math.round(Math.abs(x)*f)/f,false);break;}
+        case 'COALESCE':{result=null;for(const a of args)if(a!==null){result=a;break;}break;}
+        default:throw new SqlError('Unknown function: '+e.name+'()','دالة غير معروفة: '+e.name+'()',e.pos);
+      }
+      break;}
+    case 'bin':{
+      if(e.op==='AND'){result=and3(normalizeVal(evalExpr(e.l,ctx)),normalizeVal(evalExpr(e.r,ctx)));break;}
+      if(e.op==='OR'){result=or3(normalizeVal(evalExpr(e.l,ctx)),normalizeVal(evalExpr(e.r,ctx)));break;}
+      const l=normalizeVal(evalExpr(e.l,ctx)),r=normalizeVal(evalExpr(e.r,ctx));
+      if(['=','!=','<>','<','<=','>','>='].includes(e.op)){
+        if(l===null||r===null){result=null;break;}
+        const c=compareVals(l,r);
+        result=({'=':c===0,'!=':c!==0,'<>':c!==0,'<':c<0,'<=':c<=0,'>':c>0,'>=':c>=0}[e.op])?1:0;
+        break;
+      }
+      if(l===null||r===null){result=null;break;}
+      if(e.op==='||'){result=formatForConcat(l)+formatForConcat(r);break;}
+      const a=toNumInfo(l),b=toNumInfo(r);
+      switch(e.op){
+        case '+':result=wrapNum(a.value+b.value,a.isInt&&b.isInt);break;
+        case '-':result=wrapNum(a.value-b.value,a.isInt&&b.isInt);break;
+        case '*':result=wrapNum(a.value*b.value,a.isInt&&b.isInt);break;
+        case '/':
+          if(b.value===0)result=null;
+          else if(a.isInt&&b.isInt)result=wrapNum(Math.trunc(a.value/b.value),true);
+          else result=wrapNum(a.value/b.value,false);
+          break;
+        case '%':{
+          const ai=Math.trunc(a.value),bi=Math.trunc(b.value);
+          result=bi===0?null:wrapNum(ai%bi,a.isInt&&b.isInt);break;}
+        default:throw new SqlError('Unsupported operator: '+e.op,'عامل غير مدعوم: '+e.op);
+      }
+      break;}
+    default:throw new SqlError('Cannot evaluate expression','تعذّر تقييم التعبير');
+  }
+  return normalizeVal(result);
+}
+function exprName(e){
+  switch(e.k){
+    case 'col':return e.name;
+    case 'lit':return e.v===null?'NULL':String(e.v);
+    case 'func':return e.name+'('+(e.star?'*':(e.distinct?'DISTINCT ':'')+e.args.map(exprName).join(', '))+')';
+    case 'bin':return exprName(e.l)+' '+e.op+' '+exprName(e.r);
+    case 'neg':return '-'+exprName(e.e);
+    case 'not':return 'NOT '+exprName(e.e);
+    case 'case':return 'CASE'+(e.base?' '+exprName(e.base):'')+e.whens.map(w=>' WHEN '+exprName(w.cond)+' THEN '+exprName(w.val)).join('')+(e.els?' ELSE '+exprName(e.els):'')+' END';
+    case 'like':return exprName(e.e)+(e.neg?' NOT':'')+' LIKE '+exprName(e.pat);
+    case 'in':return exprName(e.e)+(e.neg?' NOT':'')+' IN ('+e.list.map(exprName).join(', ')+')';
+    case 'between':return exprName(e.e)+(e.neg?' NOT':'')+' BETWEEN '+exprName(e.lo)+' AND '+exprName(e.hi);
+    case 'isnull':return exprName(e.e)+' IS '+(e.neg?'NOT ':'')+'NULL';
+    default:return 'expr';
+  }
+}
+function colRefs(e,out){
+  out=out||[];
+  if(!e||typeof e!=='object')return out;
+  if(e.k==='col')out.push(e);
+  for(const c of childExprs(e))colRefs(c,out);
+  return out;
+}
+function executeQuery(sql,tablesByName){
+  const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+  const q=new Parser(sql).parseQuery();
+  checkAstDepth([q.where,q.having,...q.groupBy,...q.orderBy.map(o=>o.expr),
+    ...q.select.filter(s=>!s.star).map(s=>s.expr),...q.joins.map(j=>j.on)]);
+  const plan=[];
+  const resolveTable=(ref)=>{
+    const key=ref.name.toLowerCase();
+    const t=Object.prototype.hasOwnProperty.call(tablesByName,key)?tablesByName[key]:undefined;
+    if(!t)throw new SqlError('Unknown table: '+ref.name+'. Available: '+(Object.values(tablesByName).map(x=>x.name).join(', ')||'(none — import a table or load the sample)'),
+      'جدول غير معروف: '+ref.name+'. المتاح: '+(Object.values(tablesByName).map(x=>x.name).join('، ')||'(لا شيء — استورد جدولاً أو حمّل العيّنة)'),ref.pos);
+    return {alias:ref.alias,columns:t.columns,rows:t.rows,name:t.name};
+  };
+  /* Resolve all tables first so a static validation pass can run before any row is touched. */
+  const base=q.from?resolveTable(q.from):null;
+  const joinTables=q.joins.map(j=>resolveTable(j.ref));
+  const ctxTables=base?[base,...joinTables]:[];
+  const seenAlias=new Set();
+  for(const t of ctxTables){
+    const a=t.alias.toLowerCase();
+    if(seenAlias.has(a))throw new SqlError('Duplicate table alias: '+t.alias,'اسم مستعار مكرر للجدول: '+t.alias);
+    seenAlias.add(a);
+  }
+  const aliasMap=Object.create(null);
+  for(const s of q.select){
+    if(!s.star&&s.alias&&!Object.prototype.hasOwnProperty.call(aliasMap,s.alias.toLowerCase()))
+      aliasMap[s.alias.toLowerCase()]=s.expr;
+  }
+  /* Output column count (star expanded) for ordinal checks. */
+  let outCount=0;
+  for(const s of q.select){
+    if(s.star){
+      const targets=s.table?ctxTables.filter(t=>t.alias.toLowerCase()===s.table.toLowerCase()):ctxTables;
+      if(s.table&&targets.length===0)throw new SqlError('Unknown table or alias: '+s.table,'جدول أو اسم مستعار غير معروف: '+s.table);
+      if(targets.length===0)throw new SqlError('SELECT * needs a FROM table','SELECT * تحتاج جدولاً في FROM');
+      outCount+=targets.reduce((n,t)=>n+t.columns.length,0);
+    }else outCount+=1;
+  }
+  const isOrdinal=e=>e&&e.k==='lit'&&typeof e.v==='number'&&e.isInt;
+  const checkOrdinal=(e,clause)=>{
+    if(e.v<1||e.v>outCount)
+      throw new SqlError(clause+' term out of range: '+e.v+' — should be between 1 and '+outCount,
+        'حد '+clause+' خارج النطاق: '+e.v+' — يجب أن يكون بين 1 و'+outCount,e.pos);
+  };
+  /* ---- Static validation pass (unknown columns/functions/arity, even with zero rows) ---- */
+  q.joins.forEach((j,idx)=>{
+    if(j.on)validateExpr(j.on,ctxTables.slice(0,idx+2),{allowAgg:false});
+  });
+  for(const s of q.select)if(!s.star)validateExpr(s.expr,ctxTables,{allowAgg:true});
+  if(q.where)validateExpr(q.where,ctxTables,{allowAgg:false});
+  for(const g of q.groupBy){
+    if(isOrdinal(g)){checkOrdinal(g,'GROUP BY');continue;}
+    validateExpr(g,ctxTables,{allowAgg:false,aliasMap,aliasFirst:false});
+  }
+  if(q.having)validateExpr(q.having,ctxTables,{allowAgg:true,aliasMap,aliasFirst:true});
+  for(const o of q.orderBy){
+    if(isOrdinal(o.expr)){checkOrdinal(o.expr,'ORDER BY');continue;}
+    validateExpr(o.expr,ctxTables,{allowAgg:true,aliasMap,aliasFirst:true});
+  }
+  const selectAgg=q.select.some(s=>!s.star&&containsAgg(s.expr));
+  const orderAgg=q.orderBy.some(o=>containsAgg(o.expr));
+  const grouping=q.groupBy.length>0||selectAgg||orderAgg;
+  if(q.having&&!grouping)
+    throw new SqlError('HAVING clause on a non-aggregate query — add GROUP BY or an aggregate in SELECT',
+      'HAVING على استعلام غير تجميعي — أضف GROUP BY أو دالة تجميع في SELECT');
+  /* ---- Execution ---- */
+  let rows=[{}];
+  let liveTables=[];
+  if(base){
+    liveTables=[base];
+    rows=base.rows.map(r=>{const o={};base.columns.forEach((c,i)=>{o[base.alias.toLowerCase()+'.'+c.name.toLowerCase()]=r[i];});return o;});
+    plan.push({stage:'scan',detail:base.name,rows:rows.length});
+    q.joins.forEach((j,ji)=>{
+      const jt=joinTables[ji];
+      const allTables=liveTables.concat([jt]);
+      const nullRow={};jt.columns.forEach(c=>{nullRow[jt.alias.toLowerCase()+'.'+c.name.toLowerCase()]=null;});
+      const merge=(left,r)=>{
+        const merged=Object.assign({},left);
+        jt.columns.forEach((c,i)=>{merged[jt.alias.toLowerCase()+'.'+c.name.toLowerCase()]=r[i];});
+        return merged;
+      };
+      const joined=[];
+      const pushJoined=m=>{
+        joined.push(m);
+        if(joined.length>2000000)
+          throw new SqlError('Join result would exceed 2,000,000 rows — add a tighter ON/WHERE or smaller tables (honest browser limit)',
+            'نتيجة الربط ستتجاوز 2,000,000 صف — ضيّق ON/WHERE أو صغّر الجداول (حد صادق للمتصفح)');
+      };
+      if(jt.rows.length===0){
+        /* Empty right table: inner/cross yield nothing, LEFT keeps left rows with NULLs. */
+        if(j.type==='left')for(const left of rows)pushJoined(Object.assign({},left,nullRow));
+      }else{
+        /* Hash-join when ON has simple equality conjuncts new_col = <prev expr>. */
+        const eqKeys=[];
+        if(j.on){
+          const conjuncts=[];
+          (function split(e){if(e.k==='bin'&&e.op==='AND'){split(e.l);split(e.r);}else conjuncts.push(e);})(j.on);
+          const newAlias=jt.alias.toLowerCase();
+          const refsNew=e=>colRefs(e).some(c=>{
+            if(c.table)return c.table.toLowerCase()===newAlias;
+            try{const r=resolveColumn(allTables,null,c.name,c.pos,null,false);return r.table===jt;}
+            catch(err){return false;}
+          });
+          for(const c of conjuncts){
+            if(c.k!=='bin'||c.op!=='=')continue;
+            for(const [side,other] of [[c.l,c.r],[c.r,c.l]]){
+              if(side.k==='col'&&refsNew(side)&&!refsNew(other)){
+                const resolved=resolveColumn(allTables,side.table,side.name,side.pos,null,false);
+                if(resolved.table===jt){eqKeys.push({colKey:newAlias+'.'+resolved.col.name.toLowerCase(),other});break;}
+              }
+            }
+          }
+        }
+        if(eqKeys.length){
+          const hash=new Map();
+          for(const r of jt.rows){
+            const mergedProbe={};
+            jt.columns.forEach((c,i)=>{mergedProbe[jt.alias.toLowerCase()+'.'+c.name.toLowerCase()]=r[i];});
+            const parts=eqKeys.map(k=>joinKey(mergedProbe[k.colKey]));
+            if(parts.some(p=>p===null))continue;
+            const key=parts.join('');
+            if(!hash.has(key))hash.set(key,[]);
+            hash.get(key).push(r);
+          }
+          for(const left of rows){
+            const parts=eqKeys.map(k=>joinKey(evalExpr(k.other,{tables:liveTables,row:left,groupRows:null})));
+            let matched=false;
+            if(!parts.some(p=>p===null)){
+              const candidates=hash.get(parts.join(''))||[];
+              for(const r of candidates){
+                const merged=merge(left,r);
+                if(truthy(evalExpr(j.on,{tables:allTables,row:merged,groupRows:null}))){pushJoined(merged);matched=true;}
+              }
+            }
+            if(j.type==='left'&&!matched)pushJoined(Object.assign({},left,nullRow));
+          }
+        }else{
+          if(rows.length*jt.rows.length>2000000)
+            throw new SqlError('Join would scan over 2,000,000 row pairs — add an equality ON condition or smaller tables (honest browser limit)',
+              'الربط سيفحص أكثر من 2,000,000 زوج صفوف — أضف شرط مساواة في ON أو صغّر الجداول (حد صادق للمتصفح)');
+          for(const left of rows){
+            let matched=false;
+            for(const r of jt.rows){
+              const merged=merge(left,r);
+              if(j.type==='cross'||truthy(evalExpr(j.on,{tables:allTables,row:merged,groupRows:null}))){pushJoined(merged);matched=true;}
+            }
+            if(j.type==='left'&&!matched)pushJoined(Object.assign({},left,nullRow));
+          }
+        }
+      }
+      liveTables=allTables;rows=joined;
+      plan.push({stage:'join',detail:j.type.toUpperCase()+' JOIN '+jt.name,rows:rows.length});
+    });
+  }else{
+    plan.push({stage:'scan',detail:'(no FROM)',detailKey:'noFrom',rows:1});
+  }
+  if(q.where){
+    rows=rows.filter(r=>truthy(evalExpr(q.where,{tables:ctxTables,row:r,groupRows:null})));
+    plan.push({stage:'where',detail:'WHERE',rows:rows.length});
+  }
+  /* Expand select items (for ordinal GROUP BY / projection). */
+  const outCols=[];const projectors=[];const expandedExprs=[];
+  for(const s of q.select){
+    if(s.star){
+      const targets=s.table?ctxTables.filter(t=>t.alias.toLowerCase()===s.table.toLowerCase()):ctxTables;
+      for(const t of targets)for(const c of t.columns){
+        outCols.push(c.name);
+        expandedExprs.push({k:'col',table:t.alias,name:c.name});
+        projectors.push((u)=>u.row[t.alias.toLowerCase()+'.'+c.name.toLowerCase()]);
+      }
+    }else{
+      outCols.push(s.alias||exprName(s.expr));
+      expandedExprs.push(s.expr);
+      projectors.push((u)=>evalExpr(s.expr,{tables:ctxTables,row:u.row,groupRows:u.groupRows}));
+    }
+  }
+  let units;
+  if(grouping){
+    const groups=new Map();
+    if(q.groupBy.length===0){groups.set('__all',rows.slice());}
+    else{
+      for(const r of rows){
+        const key=q.groupBy.map(g=>{
+          const expr=isOrdinal(g)?expandedExprs[g.v-1]:g;
+          if(containsAgg(expr))
+            throw new SqlError('Aggregate functions are not allowed in GROUP BY','دوال التجميع غير مسموحة في GROUP BY');
+          const v=evalExpr(expr,{tables:ctxTables,row:r,groupRows:null,aliasMap,aliasFirst:false});
+          return strictKey(v);
+        }).join('');
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(r);
+      }
+    }
+    if(q.groupBy.length>0)plan.push({stage:'group',detail:'GROUP BY',rows:groups.size});
+    else plan.push({stage:'aggregate',detail:'',rows:groups.size});
+    const nullRow={};ctxTables.forEach(t=>t.columns.forEach(c=>{nullRow[t.alias.toLowerCase()+'.'+c.name.toLowerCase()]=null;}));
+    units=[...groups.values()].map(gr=>({row:gr[0]||nullRow,groupRows:gr}));
+    if(q.having){
+      units=units.filter(u=>truthy(evalExpr(q.having,{tables:ctxTables,row:u.row,groupRows:u.groupRows,aliasMap,aliasFirst:true})));
+      plan.push({stage:'having',detail:'HAVING',rows:units.length});
+    }
+  }else{
+    units=rows.map(r=>({row:r,groupRows:null}));
+  }
+  let projected=units.map(u=>({out:projectors.map(p=>unwrapVal(p(u))),unit:u}));
+  if(q.distinct){
+    const seen=new Set();
+    projected=projected.filter(p=>{const k=p.out.map(strictKey).join('');
+      if(seen.has(k))return false;seen.add(k);return true;});
+    plan.push({stage:'distinct',detail:'DISTINCT',rows:projected.length});
+  }
+  if(q.orderBy.length){
+    const keyed=projected.map(p=>({p,keys:q.orderBy.map(o=>{
+      if(isOrdinal(o.expr))return p.out[o.expr.v-1];
+      if(o.expr.k==='col'&&!o.expr.table&&Object.prototype.hasOwnProperty.call(aliasMap,o.expr.name.toLowerCase())){
+        /* Explicit alias wins in ORDER BY (SQLite). */
+        const idx=q.select.findIndex(s=>!s.star&&s.alias&&s.alias.toLowerCase()===o.expr.name.toLowerCase());
+        if(idx>=0){
+          let outIdx=0;
+          for(let si=0;si<idx;si++)outIdx+=q.select[si].star?expandedExprs.length:1;
+          /* recompute properly below */
+          outIdx=0;
+          for(let si=0;si<q.select.length;si++){
+            if(si===idx)break;
+            const s=q.select[si];
+            if(s.star){
+              const targets=s.table?ctxTables.filter(t=>t.alias.toLowerCase()===s.table.toLowerCase()):ctxTables;
+              outIdx+=targets.reduce((n,t)=>n+t.columns.length,0);
+            }else outIdx+=1;
+          }
+          return p.out[outIdx];
+        }
+      }
+      return unwrapVal(evalExpr(o.expr,{tables:ctxTables,row:p.unit.row,groupRows:p.unit.groupRows,aliasMap,aliasFirst:true}));
+    })}));
+    keyed.sort((a,b)=>{
+      for(let i=0;i<q.orderBy.length;i++){
+        const va=a.keys[i],vb=b.keys[i];let c=0;
+        if(va===null&&vb===null)c=0;
+        else if(va===null)c=-1;
+        else if(vb===null)c=1;
+        else c=compareVals(va,vb);
+        if(c!==0)return q.orderBy[i].dir==='desc'?-c:c;
+      }
+      return 0;
+    });
+    projected=keyed.map(k=>k.p);
+    plan.push({stage:'sort',detail:'ORDER BY',rows:projected.length});
+  }
+  if(q.offset>0||q.limit!==null){
+    projected=projected.slice(q.offset,q.limit===null?undefined:q.offset+q.limit);
+    plan.push({stage:'limit',detail:'LIMIT/OFFSET',rows:projected.length});
+  }
+  const ms=(typeof performance!=='undefined'?performance.now():Date.now())-t0;
+  return {columns:outCols,rows:projected.map(p=>p.out),plan,ms};
+}
+/* ---------- CSV (RFC 4180) / JSON import & export ---------- */
+function cellValue(s){
+  if(s===null||s===undefined)return null;
+  const txt=String(s).trim();
+  if(txt==='')return null;
+  if(FULL_NUM_RE.test(txt)){
+    const v=Number(txt);
+    if(Number.isFinite(v))return v;
+    return String(s); /* e.g. 1e400 stays text instead of silent Infinity */
+  }
+  return String(s);
+}
+function inferTypes(columns,rows){
+  return columns.map((name,i)=>{
+    let sawNum=false,sawText=false;
+    for(const r of rows){const v=r[i];if(v===null)continue;if(isNumVal(v))sawNum=true;else sawText=true;}
+    return {name,type:sawText?'text':(sawNum?'number':'empty')};
+  });
+}
+function dedupeColumns(names){
+  const seen=Object.create(null),warnings=[];
+  const out=names.map((raw,i)=>{
+    let name=String(raw==null?'':raw).trim()||('column_'+(i+1));
+    if(seen[name.toLowerCase()]){let k=2;while(seen[(name+'_'+k).toLowerCase()])k++;
+      warnings.push({en:'Duplicate column "'+name+'" renamed to "'+name+'_'+k+'"',
+        ar:'عمود مكرر "'+name+'" أُعيدت تسميته إلى "'+name+'_'+k+'"'});
+      name=name+'_'+k;}
+    seen[name.toLowerCase()]=true;return name;
+  });
+  return {columns:out,warnings};
+}
+function parseCSV(text){
+  const rowsRaw=[];let row=[],field='',inQ=false,i=0;const n=text.length;
+  const pushField=()=>{row.push(field);field='';};
+  const pushRow=()=>{pushField();rowsRaw.push(row);row=[];};
+  while(i<n){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){if(text[i+1]==='"'){field+='"';i+=2;}else{inQ=false;i++;}}
+      else{field+=c;i++;}
+    }else if(c==='"'&&field===''){inQ=true;i++;}
+    else if(c===','){pushField();i++;}
+    else if(c==='\r'){if(text[i+1]==='\n')i++;pushRow();i++;}
+    else if(c==='\n'){pushRow();i++;}
+    else{field+=c;i++;}
+  }
+  if(inQ)throw new SqlError('CSV has an unterminated quoted field','CSV فيه حقل مقتبس غير مغلق');
+  if(field!==''||row.length>0)pushRow();
+  const clean=rowsRaw.filter(r=>!(r.length===1&&r[0].trim()===''));
+  if(clean.length===0)throw new SqlError('CSV is empty','CSV فارغ');
+  const {columns,warnings}=dedupeColumns(clean[0]);
+  const rows=[];const overflowWarned=new Set();
+  for(let r=1;r<clean.length;r++){
+    if(clean[r].length>columns.length)
+      throw new SqlError('CSV row '+(r+1)+' has '+clean[r].length+' fields but header has '+columns.length,
+        'صف CSV رقم '+(r+1)+' فيه '+clean[r].length+' حقلاً بينما الترويسة فيها '+columns.length);
+    const vals=clean[r].map((cell,ci)=>{
+      const txt=String(cell).trim();
+      if(FULL_NUM_RE.test(txt)&&!Number.isFinite(Number(txt))&&!overflowWarned.has(ci)){
+        overflowWarned.add(ci);
+        warnings.push({en:'Value "'+txt+'" in column "'+columns[ci]+'" is out of numeric range and was kept as text',
+          ar:'القيمة "'+txt+'" في العمود "'+columns[ci]+'" خارج النطاق الرقمي وبقيت نصاً'});
+      }
+      return cellValue(cell);
+    });
+    while(vals.length<columns.length)vals.push(null);
+    rows.push(vals);
+  }
+  return {columns:inferTypes(columns,rows),rows,warnings};
+}
+function parseJSONTable(text){
+  let data;
+  try{data=JSON.parse(text);}catch(e){throw new SqlError('Invalid JSON: '+e.message,'JSON غير صالح: '+e.message);}
+  if(!Array.isArray(data))throw new SqlError('JSON must be an array of objects','JSON يجب أن يكون مصفوفة كائنات');
+  if(data.length===0)throw new SqlError('JSON array is empty — no columns to infer','مصفوفة JSON فارغة — لا أعمدة لاستنتاجها');
+  const names=[];
+  for(const obj of data){
+    if(obj===null||typeof obj!=='object'||Array.isArray(obj))
+      throw new SqlError('Every JSON item must be an object','كل عنصر JSON يجب أن يكون كائناً');
+    for(const k of Object.keys(obj))if(!names.includes(k))names.push(k);
+  }
+  const {columns,warnings}=dedupeColumns(names);
+  let overflowWarned=false;
+  const rows=data.map(obj=>names.map(k=>{
+    const v=Object.prototype.hasOwnProperty.call(obj,k)?obj[k]:undefined;
+    if(v===undefined||v===null)return null;
+    if(typeof v==='number'){
+      if(!Number.isFinite(v)){
+        if(!overflowWarned){overflowWarned=true;
+          warnings.push({en:'A numeric value was out of range (e.g. 1e400) and was imported as NULL instead of Infinity',
+            ar:'قيمة رقمية خارج النطاق (مثل 1e400) استُوردت NULL بدل Infinity'});}
+        return null;
+      }
+      return v;
+    }
+    if(typeof v==='string')return v;
+    if(typeof v==='boolean')return v?1:0;
+    return JSON.stringify(v);
+  }));
+  return {columns:inferTypes(columns,rows),rows,warnings};
+}
+function toCSV(columns,rows){
+  const esc=v=>{v=unwrapVal(v);if(v===null)return '';const s=String(v);
+    return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  return [columns.map(esc).join(',')].concat(rows.map(r=>r.map(esc).join(','))).join('\r\n');
+}
+function resultToObjects(columns,rows){
+  /* Duplicate output columns are renamed id, id_2, ... instead of being lost;
+     null-prototype objects keep a literal __proto__ column. */
+  const seen=Object.create(null);
+  const keys=columns.map(c=>{
+    let key=String(c);
+    if(seen[key]){let k=2;while(seen[key+'_'+k])k++;key=key+'_'+k;}
+    seen[key]=true;return key;
+  });
+  return rows.map(r=>{
+    const o=Object.create(null);
+    keys.forEach((k,i)=>{o[k]=unwrapVal(r[i]);});
+    return o;
+  });
+}
+/*ENGINE-END*/
+
+/* ================= App state & UI ================= */
+const $=id=>document.getElementById(id);
+const state={tables:Object.create(null),queries:0,errors:0,times:[],lastResult:null,lastPlan:null,lastError:null,lastImportError:null,history:[],events:[],chartMode:'tables',previewOpen:Object.create(null)};
+const SAMPLE={
+  customers:{columns:[{name:'id',type:'number'},{name:'name',type:'text'},{name:'city',type:'text'},{name:'age',type:'number'}],
+    rows:[[1,'Ali Hassan','Baghdad',34],[2,'Sara Omar','Basra',28],[3,'Omar Khalid','Baghdad',41],[4,'Layla Nour','Erbil',25],[5,'Yusif Adel','Basra',null],[6,'Maha Sami','Mosul',37],[7,'Karim Rami','Baghdad',29],[8,'Nada Fares','Erbil',31]]},
+  orders:{columns:[{name:'id',type:'number'},{name:'customer_id',type:'number'},{name:'product',type:'text'},{name:'quantity',type:'number'},{name:'price',type:'number'},{name:'ordered_on',type:'text'}],
+    rows:[[101,1,'Laptop',1,850,'2026-11-02'],[102,1,'Mouse',2,25,'2026-11-03'],[103,2,'Keyboard',1,60,'2026-11-05'],[104,3,'Monitor',2,220,'2026-11-07'],[105,3,'Laptop',1,850,'2026-11-09'],[106,4,'Headphones',1,90,'2026-11-11'],[107,6,'Mouse',3,25,'2026-11-12'],[108,6,'Keyboard',2,60,'2026-11-14'],[109,7,'Monitor',1,220,'2026-11-15'],[110,2,'Headphones',2,90,'2026-11-18'],[111,8,'Laptop',1,850,'2026-11-20'],[112,7,'Mouse',1,25,'2026-11-21']]}
+};
+const EXAMPLES=[
+ {ar:'أبسط مثال: كل العملاء',en:'Simplest: all customers',sql:"SELECT * FROM customers;"},
+ {ar:'ربط + تجميع + ترتيب',en:'Join + group + sort',sql:"SELECT c.name, COUNT(o.id) AS orders_count, SUM(o.quantity * o.price) AS total_spent\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY total_spent DESC;"},
+ {ar:'تصفية WHERE مع IN وBETWEEN',en:'WHERE with IN & BETWEEN',sql:"SELECT name, city, age FROM customers\nWHERE city IN ('Baghdad','Basra') AND age BETWEEN 28 AND 40\nORDER BY age;"},
+ {ar:'GROUP BY مع HAVING',en:'GROUP BY with HAVING',sql:"SELECT product, COUNT(*) AS times_ordered, SUM(quantity) AS units, AVG(price) AS avg_price\nFROM orders\nGROUP BY product\nHAVING COUNT(*) >= 3\nORDER BY units DESC;"},
+ {ar:'DISTINCT وLIKE',en:'DISTINCT & LIKE',sql:"SELECT DISTINCT city FROM customers WHERE city LIKE 'B%';"},
+ {ar:'حساب واسم مستعار وLIMIT',en:'Arithmetic, alias, LIMIT',sql:"SELECT product, quantity, price, quantity * price AS line_total\nFROM orders\nORDER BY line_total DESC\nLIMIT 5 OFFSET 0;"},
+ {ar:'من بلا طلبات؟ LEFT JOIN',en:'No orders? LEFT JOIN',sql:"SELECT c.name, c.city FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;"}
+];
+function fmt(n){const v=Number(n);return (Number.isFinite(v)?v:0).toLocaleString('en-US');}
+function timeStr(d){return d.toLocaleTimeString(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function logEvent(ar,en,isErr){
+  state.events.unshift({ar,en,isErr:!!isErr,time:new Date()});
+  if(state.events.length>50)state.events.pop();
+  renderLog();
+}
+function renderLog(){
+  $('eventLog').innerHTML=state.events.map(e=>'<li class="'+(e.isErr?'err':'')+'"><span class="time">'+
+    timeStr(e.time)+
+    '</span><span>'+esc(lang==='ar'?e.ar:e.en)+'</span></li>').join('')||'<li>'+esc(t('noHistory'))+'</li>';
+}
+function tableList(){return Object.values(state.tables);}
+function renderDashboard(){
+  const tables=tableList();
+  const totalRows=tables.reduce((s,x)=>s+x.rows.length,0);
+  const totalCols=tables.reduce((s,x)=>s+x.columns.length,0);
+  const avgMs=state.times.length?state.times.reduce((a,b)=>a+b,0)/state.times.length:null;
+  const largest=tables.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>';
+  const kpis=[
+    [t('kTables'),fmt(tables.length),''],
+    [t('kRows'),fmt(totalRows),''],
+    [t('kCols'),fmt(totalCols),''],
+    [t('kQueries'),fmt(state.queries),''],
+    [t('kAvgMs'),avgMs===null?t('none'):avgMs.toFixed(2)+' '+t('msWord'),''],
+    [t('kLastRows'),state.lastResult?fmt(state.lastResult.rows.length):t('none'),''],
+    [t('kErrors'),fmt(state.errors),''],
+    [t('kLargest'),largest?esc(largest.name):t('none'),largest?fmt(largest.rows.length)+' '+t('rowsWord'):'']
+  ];
+  $('kpis').innerHTML=kpis.map(k=>'<div class="kpi"><div class="label">'+icon+esc(k[0])+'</div><div class="value">'+k[1]+'</div>'+(k[2]?'<div class="sub">'+k[2]+'</div>':'')+'</div>').join('');
+  renderChart();
+  const hasSample=tables.some(x=>x.source==='sample');
+  $('sampleBanner').textContent=t('sampleBanner');
+  $('sampleBanner').classList.toggle('show',hasSample);
+}
+function renderChart(){
+  const box=$('chart');const note=$('chartNote');if(note)note.textContent='';
+  let bars=[];
+  if(state.chartMode==='tables'){
+    bars=tableList().map(x=>({label:x.name,value:x.rows.length}));
+    if(!bars.length){box.innerHTML='<div class="empty-note" style="width:100%">'+esc(t('chartEmpty'))+'</div>';return;}
+  }else{
+    const r=state.lastResult;
+    if(!r){box.innerHTML='<div class="empty-note" style="width:100%">'+esc(t('chartResultEmpty'))+'</div>';return;}
+    const numIdx=r.columns.findIndex((c,i)=>r.rows.some(row=>typeof row[i]==='number'));
+    if(numIdx<0){box.innerHTML='<div class="empty-note" style="width:100%">'+esc(t('chartResultEmpty'))+'</div>';return;}
+    bars=r.rows.slice(0,20).map((row,i)=>({label:String(row[0]===null?'#'+(i+1):row[0]),value:(typeof row[numIdx]==='number'&&Number.isFinite(row[numIdx]))?row[numIdx]:0}));
+    if(note)note.textContent=t('chartCol').replace('{col}',r.columns[numIdx])+(r.rows.length>20?' · '+t('chartTrunc').replace('{total}',fmt(r.rows.length)):'');
+  }
+  const max=Math.max(...bars.map(b=>Math.abs(b.value)).filter(Number.isFinite),1);
+  box.innerHTML=bars.map(b=>{
+    const rawH=Math.round(Math.abs(b.value)/max*118);
+    const h=Number.isFinite(rawH)?Math.max(3,rawH):3;
+    return '<div class="bar-col"><div class="bar-val">'+esc(fmt(Math.round(b.value*100)/100))+'</div>'+
+      '<div class="bar" style="height:'+h+'px" title="'+esc(b.label)+': '+esc(b.value)+'"></div>'+
+      '<div class="bar-lab" title="'+esc(b.label)+'">'+esc(b.label)+'</div></div>';
+  }).join('');
+}
+function renderTables(){
+  const box=$('tableList');const tables=tableList();
+  if(!tables.length){box.innerHTML='<div class="empty-note">'+esc(t('noTables'))+'</div>';return;}
+  box.innerHTML=tables.map(tb=>{
+    const open=state.previewOpen[tb.name];
+    let preview='';
+    if(open){
+      const head=tb.columns.map(c=>'<th>'+esc(c.name)+'</th>').join('');
+      const body=tb.rows.slice(0,8).map(r=>'<tr>'+r.map(v=>v===null?'<td class="null">NULL</td>':'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+      preview='<div class="result-wrap" style="max-height:240px"><table class="result"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
+        (tb.rows.length>8?'<div class="hint" style="margin-top:6px">'+esc(fmt(tb.rows.length))+' '+esc(t('rowsWord'))+' — '+(lang==='ar'?'تُعرض أول 8':'showing first 8')+'</div>':'');
+    }
+    return '<div class="table-item"><div class="thead"><span><span class="tname">'+esc(tb.name)+'</span>'+
+      '<span class="badge '+(tb.source==='sample'?'sample':'real')+'">'+esc(tb.source==='sample'?t('sampleBadge'):t('realBadge'))+'</span></span>'+
+      '<span><button class="small" data-preview="'+esc(tb.name)+'">'+esc(open?t('hideBtn'):t('previewBtn'))+'</button> '+
+      '<button class="small danger" data-delete="'+esc(tb.name)+'">'+esc(t('deleteBtn'))+'</button></span></div>'+
+      '<div class="hint" style="margin:6px 0 0">'+esc(fmt(tb.rows.length))+' '+esc(t('rowsWord'))+' · '+esc(fmt(tb.columns.length))+' '+esc(t('colsWord'))+'</div>'+
+      '<div class="schema">'+tb.columns.map(c=>'<b>'+esc(c.name)+'</b> : '+esc(t(c.type==='number'?'typeNumber':(c.type==='text'?'typeText':'typeEmpty')))).join(' &nbsp;·&nbsp; ')+'</div>'+preview+'</div>';
+  }).join('');
+  box.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{
+    const name=b.getAttribute('data-delete');
+    const tb=state.tables[name.toLowerCase()];
+    if(tb&&tb.source==='user'&&!confirm(lang==='ar'
+      ?('حذف جدولك «'+name+'» نهائياً من الاستوديو؟ لا يمكن التراجع.')
+      :('Permanently delete your table "'+name+'" from the studio? This cannot be undone.')))return;
+    delete state.tables[name.toLowerCase()];delete state.previewOpen[name];
+    logEvent('حُذف الجدول '+name,'Deleted table '+name);refresh();
+  });
+  box.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
+    const name=b.getAttribute('data-preview');state.previewOpen[name]=!state.previewOpen[name];renderTables();
+  });
+}
+function renderExamples(){
+  $('examples').innerHTML=EXAMPLES.map((e,i)=>'<button class="chip" data-ex="'+i+'">'+esc(lang==='ar'?e.ar:e.en)+'</button>').join('');
+  $('examples').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{
+    loadSample(false);
+    $('sqlInput').value=EXAMPLES[Number(b.getAttribute('data-ex'))].sql;
+    runQuery();
+  });
+}
+function renderHistory(){
+  const box=$('historyList');
+  if(!state.history.length){box.innerHTML='<li style="cursor:default"><span class="hm">'+esc(t('noHistory'))+'</span></li>';return;}
+  box.innerHTML=state.history.map((h,i)=>'<li><button type="button" class="history-btn" data-h="'+i+'"><span class="hq">'+esc(h.sql)+'</span><span class="hm" style="display:block">'+
+    (h.ok?'<span class="ok">✓</span> '+esc(fmt(h.rows))+' '+esc(t('rowsWord')):'<span class="bad">✕</span> '+esc((lang==='ar'?h.errorAr:h.errorEn)||h.error||''))+
+    ' · '+h.ms.toFixed(2)+' '+esc(t('msWord'))+' · '+timeStr(h.time)+'</span></button></li>').join('');
+  box.querySelectorAll('[data-h]').forEach(btn=>btn.onclick=()=>{$('sqlInput').value=state.history[Number(btn.getAttribute('data-h'))].sql;$('sqlInput').focus();});
+}
+function refresh(){renderDashboard();renderTables();renderHistory();renderLog();}
+function loadSample(announce){
+  const loaded=[],keptUser=[];
+  for(const name of Object.keys(SAMPLE)){
+    const existing=state.tables[name];
+    if(existing&&existing.source==='user'){keptUser.push(name);continue;}
+    state.tables[name]={name,columns:SAMPLE[name].columns.map(c=>({...c})),rows:SAMPLE[name].rows.map(r=>r.slice()),source:'sample'};
+    loaded.push(name);
+  }
+  if(announce!==false||keptUser.length){
+    if(loaded.length)logEvent('حُمّلت العيّنة الاصطناعية ('+loaded.join('، ')+') — للتجربة فقط'+(keptUser.length?'؛ بقي جدولك كما هو دون استبدال: '+keptUser.join('، '):''),
+      'Loaded synthetic sample ('+loaded.join(', ')+') — demo only'+(keptUser.length?'; your table was kept, not replaced: '+keptUser.join(', '):''));
+    else logEvent('لم تُحمَّل العيّنة: جدولاك customers وorders موجودان كبياناتك الخاصة ولن يُستبدلا أبداً',
+      'Sample not loaded: your own customers/orders tables exist and are never replaced');
+  }
+  refresh();
+  return {loaded,keptUser};
+}
+function showError(err,sql){
+  state.lastError={err,sql:sql||''};
+  const box=$('errorBox');
+  let msg=(lang==='ar'?(err.ar||err.message):(err.en||err.message));
+  if(err.pos!=null&&err.pos>=0&&sql){
+    const before=sql.slice(0,err.pos);
+    const line=before.split('\n').length;
+    const col=err.pos-before.lastIndexOf('\n');
+    msg+='\n'+(lang==='ar'?('الموضع: سطر '+line+'، عمود '+col+' — قرب: «'+sql.slice(Math.max(0,err.pos-14),err.pos+18).replace(/\n/g,' ')+'»')
+      :('Position: line '+line+', column '+col+' — near: "'+sql.slice(Math.max(0,err.pos-14),err.pos+18).replace(/\n/g,' ')+'"'));
+  }
+  box.textContent='✕ '+msg;box.classList.add('show');
+  return msg;
+}
+function renderPlan(){
+  const box=$('planBox');
+  if(!state.lastPlan){box.innerHTML='';return;}
+  const stageNames={scan:lang==='ar'?'مسح':'Scan',join:lang==='ar'?'ربط':'Join',where:lang==='ar'?'تصفية':'Filter',group:lang==='ar'?'تجميع':'Group',aggregate:lang==='ar'?'تجميع':'Aggregate',having:'HAVING',distinct:'DISTINCT',sort:lang==='ar'?'فرز':'Sort',limit:lang==='ar'?'حد':'Limit'};
+  const arrow=lang==='ar'?'←':'→';
+  box.innerHTML='<span style="font-size:13px;color:var(--muted)">'+esc(t('planTitle'))+'</span>'+
+    state.lastPlan.map((p,i)=>(i?'<span class="arrow" aria-hidden="true">'+arrow+'</span>':'')+
+      '<span class="stage"><b>'+esc(stageNames[p.stage]||p.stage)+'</b> '+
+      esc(p.detailKey?t(p.detailKey):p.detail)+(p.detail||p.detailKey?' · ':'')+esc(fmt(p.rows))+' '+esc(t('rowsWord'))+'</span>').join('');
+}
+function renderResultMeta(){
+  const el=$('resultMeta');if(!el)return;
+  const r=state.lastResult;
+  el.textContent=r?t('resultMeta').replace('{rows}',fmt(r.rows.length)).replace('{cols}',fmt(r.columns.length)).replace('{ms}',r.ms.toFixed(2)):'';
+}
+function renderResultTable(){
+  const r=state.lastResult;const wrap=$('resultWrap');
+  if(!r){wrap.innerHTML='<div class="empty-note">'+esc(t('noResult'))+'</div>';renderResultMeta();return;}
+  const head=r.columns.map(c=>'<th>'+esc(c)+'</th>').join('');
+  if(r.rows.length===0){
+    wrap.innerHTML='<table class="result"><thead><tr>'+head+'</tr></thead></table><div class="empty-note">'+esc(t('zeroRows'))+'</div>';
+  }else{
+    const shown=r.rows.slice(0,500);
+    const body=shown.map(row=>'<tr>'+row.map(v=>v===null?'<td class="null">NULL</td>':'<td>'+esc(typeof v==='number'?(Math.round(v*1e6)/1e6):v)+'</td>').join('')+'</tr>').join('');
+    wrap.innerHTML='<table class="result"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'+
+      (r.rows.length>500?'<div class="empty-note">'+esc(t('showingFirst').replace('{n}',fmt(500)).replace('{total}',fmt(r.rows.length)))+'</div>':'');
+  }
+  renderResultMeta();
+}
+function runQuery(){
+  const sql=$('sqlInput').value.trim();
+  $('errorBox').classList.remove('show');state.lastError=null;
+  if(!sql){
+    const err=new SqlError('Write a SELECT query first','اكتب استعلام SELECT أولاً');
+    const msg=showError(err,sql);
+    state.queries++;state.errors++;state.times.push(0);
+    state.history.unshift({sql:'(empty)',ok:false,rows:0,ms:0,errorAr:err.ar,errorEn:err.en,time:new Date()});
+    if(state.history.length>30)state.history.pop();
+    logEvent('خطأ SQL: '+err.ar,'SQL error: '+err.en,true);
+    refresh();return;
+  }
+  const started=performance.now();
+  try{
+    const res=executeQuery(sql,state.tables);
+    state.queries++;state.times.push(res.ms);state.lastResult=res;
+    state.history.unshift({sql,ok:true,rows:res.rows.length,ms:res.ms,time:new Date()});
+    state.lastPlan=res.plan;renderPlan();renderResultTable();
+    logEvent('نُفّذ استعلام: '+res.rows.length+' صف في '+res.ms.toFixed(2)+' ms',
+      'Query executed: '+res.rows.length+' rows in '+res.ms.toFixed(2)+' ms');
+    if(state.chartMode==='result')renderChart();
+  }catch(err){
+    const ms=performance.now()-started;
+    state.queries++;state.errors++;state.times.push(ms);
+    const msg=showError(err,sql);
+    state.history.unshift({sql,ok:false,rows:0,ms,errorAr:err.ar||err.message,errorEn:err.en||err.message,time:new Date()});
+    state.lastPlan=null;renderPlan();
+    logEvent('خطأ SQL: '+(err.ar||err.message),'SQL error: '+(err.en||err.message),true);
+  }
+  if(state.history.length>30)state.history.pop();
+  refresh();
+}
+function download(filename,content,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function validTableName(name){
+  return /^[\p{L}_][\p{L}\p{N}_]*$/u.test(name);
+}
+const RESERVED_TABLE_NAMES=new Set(['select','from','where','group','by','having','order','limit','offset','join','inner','left','right','full','outer','cross','on','as','distinct','and','or','not','like','in','between','is','null','asc','desc','true','false','case','when','then','else','end','escape','table','index','view','union','create','insert','update','delete','drop','primary','key','values','into','set','alter','trigger']);
+function showImportError(err,noScroll){
+  state.lastImportError=err;
+  const box=$('importError');
+  box.textContent='✕ '+(lang==='ar'?(err.ar||err.message):(err.en||err.message));
+  box.classList.add('show');
+  if(!noScroll)box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function doImport(){
+  let name=$('importName').value.trim();
+  let text=$('importText').value;
+  const file=$('importFile').files[0];
+  try{
+    if(file){text=await file.text();if(!name)name=file.name.replace(/\.(csv|json|txt)$/i,'').replace(/[^\p{L}\p{N}_]+/gu,'_');}
+    if(!text.trim())throw new SqlError('Choose a file or paste CSV/JSON content first','اختر ملفاً أو الصق محتوى CSV/JSON أولاً');
+    if(!name)throw new SqlError('Give the new table a name','أعطِ الجدول الجديد اسماً');
+    if(!validTableName(name))throw new SqlError('Table name must start with a letter/underscore and contain only letters, digits, underscore: '+name,
+      'اسم الجدول يجب أن يبدأ بحرف أو _ ويحتوي حروفاً وأرقاماً و_ فقط: '+name);
+    if(RESERVED_TABLE_NAMES.has(name.toLowerCase()))
+      throw new SqlError('"'+name+'" is a reserved SQL word and cannot be a table name here — rename it, e.g. "'+name+'_table"',
+        '«'+name+'» كلمة SQL محجوزة ولا تصلح اسم جدول هنا — غيّر الاسم، مثلاً «'+name+'_table»');
+    const trimmed=text.trim();
+    const parsed=(trimmed.startsWith('[')||trimmed.startsWith('{'))?parseJSONTable(trimmed):parseCSV(text);
+    const existing=state.tables[name.toLowerCase()];
+    const existed=!!existing;
+    if(existing&&existing.source==='user'&&!confirm(lang==='ar'
+      ?('جدولك «'+name+'» موجود ('+existing.rows.length+' صف). استبداله بالبيانات المستوردة ('+parsed.rows.length+' صف)؟ لا يمكن التراجع.')
+      :('Your table "'+name+'" exists ('+existing.rows.length+' rows). Replace it with the imported data ('+parsed.rows.length+' rows)? This cannot be undone.'))){
+      logEvent('أُلغي استيراد '+name+' — بقي جدولك كما هو','Import of '+name+' cancelled — your table was kept');
+      return;
+    }
+    state.tables[name.toLowerCase()]={name,columns:parsed.columns,rows:parsed.rows,source:'user'};
+    $('importError').classList.remove('show');state.lastImportError=null;
+    logEvent((existed?'استُبدل':'استُورد')+' الجدول '+name+': '+parsed.rows.length+' صف × '+parsed.columns.length+' عمود'+(parsed.warnings.length?' ('+parsed.warnings.map(w=>w.ar).join('؛ ')+')':''),
+      (existed?'Replaced':'Imported')+' table '+name+': '+parsed.rows.length+' rows × '+parsed.columns.length+' columns'+(parsed.warnings.length?' ('+parsed.warnings.map(w=>w.en).join('; ')+')':''));
+    $('importText').value='';$('importFile').value='';
+    refresh();
+  }catch(err){
+    showImportError(err);
+    logEvent('فشل الاستيراد: '+(err.ar||err.message),'Import failed: '+(err.en||err.message),true);
+    renderDashboard();
+  }
+}
+
+/* ================= Sabouna AI assistant ================= */
+const sabServerHistory=[]; /* general Q/A only — local answers (table names/rows) never leave the device */
+let sabBusy=false;
+function sabAdd(text,who){
+  const d=document.createElement('div');d.className='msg '+who;d.textContent=text;
+  $('sabMsgs').appendChild(d);$('sabMsgs').scrollTop=$('sabMsgs').scrollHeight;return d;
+}
+function sabStats(){
+  const tables=tableList();
+  const totalRows=tables.reduce((s,x)=>s+x.rows.length,0);
+  const largest=tables.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
+  return {tables,totalRows,largest};
+}
+function sabLocalAnswer(q){
+  const s=q.toLowerCase().trim();
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  const st=sabStats();
+  const ar=lang==='ar';
+  if(/^(hi|hello|hey|مرحبا|هلا|السلام عليكم|صباح الخير|مساء الخير)[!.؟?\s]*$/.test(s))
+    return ar?'هلا بيك! أنا صابونة AI. جرّب تسألني: «كم جدول عندي؟» أو «كيف أكتب JOIN؟» أو حمّل العيّنة ونفّذ مثالاً جاهزاً.':'Hello! I am Sabouna AI. Try asking “How many tables do I have?” or “How do I write a JOIN?”, or load the sample and run a ready example.';
+  if(has('من صنع','من صمم','من طوّر','من طور','من عمل','من سوّى','من سوى','صانع المشروع','مطوّر المشروع','مطور المشروع','who made','who built','who created','who developed','creator','maker'))
+    return ar?'صنع هذا المشروع وطوّره المبرمج مرتضى (Programmer Mortada)، وأنا صابونة AI مساعدك داخله.':'This project was made and developed by Programmer Mortada (المبرمج مرتضى), and I am Sabouna AI, your assistant inside it.';
+  if(has('جداولي','كم جدول','my tables','how many tables','البيانات الحالية','current data','إحصائ','stats','statistics')){
+    if(!st.tables.length)return ar?'لا جداول محمّلة بعد. حمّل العيّنة التجريبية أو استورد CSV/JSON من قسم الجداول، وسأحسب لك الأرقام الحقيقية فوراً.':'No tables loaded yet. Load the demo sample or import CSV/JSON from the Tables section and I will compute real numbers instantly.';
+    const lines=st.tables.map(x=>'• '+x.name+': '+x.rows.length+' '+(ar?'صف':'rows')+' × '+x.columns.length+' '+(ar?'عمود':'columns')+(x.source==='sample'?(ar?' (عيّنة اصطناعية)':' (synthetic sample)'):'')).join('\n');
+    return (ar?('عندك الآن '+st.tables.length+' جدول بمجموع '+st.totalRows+' صف:\n') :('You currently have '+st.tables.length+' tables with '+st.totalRows+' total rows:\n'))+lines+
+      (st.largest?('\n'+(ar?('أكبر جدول: '+st.largest.name+' ('+st.largest.rows.length+' صف).'):('Largest table: '+st.largest.name+' ('+st.largest.rows.length+' rows).'))):'');
+  }
+  if(has('أكبر جدول','largest table','biggest table')){
+    if(!st.largest)return ar?'لا جداول بعد، فلا أكبر جدول. حمّل العيّنة أو استورد بياناتك.':'No tables yet, so no largest table. Load the sample or import your data.';
+    return ar?('أكبر جدول هو '+st.largest.name+' وفيه '+st.largest.rows.length+' صف و'+st.largest.columns.length+' عمود: '+st.largest.columns.map(c=>c.name).join('، ')+'.')
+      :('The largest table is '+st.largest.name+' with '+st.largest.rows.length+' rows and '+st.largest.columns.length+' columns: '+st.largest.columns.map(c=>c.name).join(', ')+'.');
+  }
+  if(has('آخر نتيجة','last result','النتيجة الأخيرة')){
+    if(!state.lastResult)return ar?'لم تُنفّذ أي استعلام بعد. اضغط مثالاً جاهزاً أو اكتب SELECT واضغط تنفيذ.':'No query run yet. Click a ready example or write a SELECT and press Run.';
+    return ar?('آخر نتيجة: '+state.lastResult.rows.length+' صف × '+state.lastResult.columns.length+' عمود ('+state.lastResult.columns.join('، ')+')، نُفّذت في '+state.lastResult.ms.toFixed(2)+' ms. يمكنك تصديرها CSV أو JSON من أزرار التصدير.')
+      :('Last result: '+state.lastResult.rows.length+' rows × '+state.lastResult.columns.length+' columns ('+state.lastResult.columns.join(', ')+'), executed in '+state.lastResult.ms.toFixed(2)+' ms. You can export it as CSV or JSON.');
+  }
+  if(has('استيراد','import','csv','json','أرفع','ارفع','upload')){
+    return ar?'للاستيراد: اكتب اسم الجدول، ثم اختر ملف CSV/JSON أو الصق المحتوى في المربع، واضغط «استيراد كجدول». CSV يدعم الاقتباس الكامل (فواصل وأسطر داخل الحقول المقتبسة)، وJSON يجب أن يكون مصفوفة كائنات. تُستنتج أنواع الأعمدة تلقائياً (رقم/نص)، وبياناتك تبقى على جهازك ولا تُرسل لأي خادم.'
+      :'To import: type a table name, choose a CSV/JSON file or paste the content, then press “Import as table”. CSV supports full quoting (commas and newlines inside quoted fields); JSON must be an array of objects. Column types (number/text) are inferred automatically, and your data stays on your device.';
+  }
+  if(has('join','ربط','أربط','اربط')){
+    return ar?'الربط مدعوم فعلياً: INNER JOIN وLEFT JOIN وCROSS JOIN مع ON. مثال:\nSELECT c.name, o.product\nFROM customers c\nJOIN orders o ON o.customer_id = c.id;\nوLEFT JOIN يُبقي الصفوف بلا مقابل مع NULL — جرّب مثال «من بلا طلبات؟».'
+      :'Joins really work: INNER JOIN, LEFT JOIN and CROSS JOIN with ON. Example:\nSELECT c.name, o.product\nFROM customers c\nJOIN orders o ON o.customer_id = c.id;\nLEFT JOIN keeps unmatched rows with NULL — try the “No orders?” example.';
+  }
+  if(has('group','تجميع','having','count','sum','avg','دوال تجميع','aggregate')){
+    return ar?'التجميع مدعوم: GROUP BY مع HAVING ودوال COUNT(*)/COUNT(col)/SUM/AVG/MIN/MAX. مثال:\nSELECT product, COUNT(*) AS n, SUM(quantity) AS units\nFROM orders GROUP BY product HAVING COUNT(*) >= 2;'
+      :'Grouping is supported: GROUP BY with HAVING and COUNT(*)/COUNT(col)/SUM/AVG/MIN/MAX. Example:\nSELECT product, COUNT(*) AS n, SUM(quantity) AS units\nFROM orders GROUP BY product HAVING COUNT(*) >= 2;';
+  }
+  if(has('عيّنة','عينة','sample','تجريبية','demo data')){
+    return ar?'العيّنة (customers وorders) بيانات اصطناعية مولّدة للتجربة فقط وموسومة ببانر واضح، وليست بيانات حقيقية. حمّلها بزر «تحميل العيّنة التجريبية» ثم جرّب الأمثلة الجاهزة، واستورد جداولك للعمل الحقيقي.'
+      :'The sample (customers and orders) is synthetic demo data, clearly banner-tagged, not real data. Load it with “Load demo sample”, try the ready examples, then import your own tables for real work.';
+  }
+  if(has('تصدير','export','تنزيل','download')){
+    return ar?'بعد تنفيذ أي استعلام، صدّر النتيجة الحقيقية بزر «تصدير النتيجة CSV» أو «JSON». التصدير يشمل كل صفوف النتيجة المعروضة بالضبط.'
+      :'After running a query, export the real result with “Export result CSV” or “JSON”. The export contains exactly the displayed result rows.';
+  }
+  if(has('لوحة التحكم','dashboard','المؤشرات','indicators')){
+    const avg=state.times.length?(state.times.reduce((a,b)=>a+b,0)/state.times.length).toFixed(2):'—';
+    return ar?('لوحة التحكم في الصدارة تعرض 8 مؤشرات حقيقية: عدد الجداول ('+st.tables.length+')، إجمالي الصفوف ('+st.totalRows+')، الأعمدة، الاستعلامات المنفذة ('+state.queries+')، متوسط زمن التنفيذ المقاس فعلياً ('+avg+' ms)، صفوف آخر نتيجة، الأخطاء ('+state.errors+')، وأكبر جدول — مع رسم بياني وسجل أحداث يتحدثان مع كل تغيير.')
+      :('The dashboard up top shows 8 real indicators: tables ('+st.tables.length+'), total rows ('+st.totalRows+'), columns, queries run ('+state.queries+'), measured average execution time ('+avg+' ms), last result rows, errors ('+state.errors+') and largest table — plus a chart and event log that update on every change.');
+  }
+  if(has('حدود','limits','غير مدعوم','not supported','insert','update','delete','subquer','فرعي')){
+    return ar?'بصراحة: المحرك يدعم SELECT فقط (JOIN وWHERE وGROUP BY/HAVING ودوال التجميع وORDER BY وLIMIT/DISTINCT وLIKE/IN/BETWEEN/IS NULL). لا يدعم INSERT/UPDATE/DELETE ولا الاستعلامات الفرعية ولا UNION ولا دوال النوافذ. لقاعدة SQLite حقيقية (.db) استخدم ملف sqlite_studio.py المرافق.'
+      :'Honestly: the engine supports SELECT only (JOIN, WHERE, GROUP BY/HAVING, aggregates, ORDER BY, LIMIT/DISTINCT, LIKE/IN/BETWEEN/IS NULL). No INSERT/UPDATE/DELETE, subqueries, UNION or window functions. For a real SQLite .db file use the companion sqlite_studio.py.';
+  }
+  if(has('بايثون','python','sqlite_studio','.db')){
+    return ar?'ملف sqlite_studio.py المرافق يعمل بمكتبة بايثون القياسية sqlite3 على قواعد .db حقيقية: demo ينشئ قاعدة عيّنة ويشغّل استعلامات، import يستورد CSV/JSON، query ينفّذ SQL مع تصدير CSV اختياري، وschema يعرض الجداول والأعمدة. مثال: python3 sqlite_studio.py demo'
+      :'The companion sqlite_studio.py uses Python’s standard sqlite3 on real .db files: demo creates a sample database and runs queries, import loads CSV/JSON, query executes SQL with optional CSV export, schema lists tables and columns. Example: python3 sqlite_studio.py demo';
+  }
+  if(has('كيف أستخدم','كيف استخدم','how to use','طريقة الاستخدام','ابدأ','start','شرح المشروع','what is this','ما هذا','شنو هذا','المشروع')){
+    return ar?'هذا «استوديو استعلامات SQLite ببايثون» من المبرمج مرتضى: محرك SQL حقيقي في المتصفح. الخطوات: 1) حمّل العيّنة أو استورد CSV/JSON كجدول. 2) اكتب SELECT أو اضغط مثالاً جاهزاً. 3) نفّذ بزر التشغيل أو Ctrl+Enter. 4) راجع خطة التنفيذ والنتائج وصدّرها CSV/JSON. كل الحسابات تتم فعلياً على بياناتك داخل جهازك.'
+      :'This is the Python SQLite Query Studio by Programmer Mortada: a real SQL engine in your browser. Steps: 1) Load the sample or import CSV/JSON as a table. 2) Write a SELECT or click a ready example. 3) Run with the button or Ctrl+Enter. 4) Review the execution plan and results, export CSV/JSON. All computation happens on your data, on your device.';
+  }
+  if(has('تواصل','contact','انستغرام','إنستغرام','instagram','هاتف','phone')){
+    return ar?'تواصل مع المبرمج مرتضى: إنستغرام @hd34، وهاتف +17633422732 و+447576061496 — موجودة أيضاً في تذييل الصفحة بروابط قابلة للضغط.'
+      :'Contact Programmer Mortada: Instagram @hd34, phones +17633422732 and +447576061496 — also in the page footer as tappable links.';
+  }
+  if(has('اسمك','من أنت','من انت','your name','who are you')){
+    return ar?'أنا صابونة AI، مساعدك داخل استوديو استعلامات SQLite. اسألني عن جداولك أو كيف تكتب JOIN وGROUP BY.':'I am Sabouna AI, your assistant inside the SQLite Query Studio. Ask me about your tables or how to write JOIN and GROUP BY.';
+  }
+  return null;
+}
+async function sabAsk(){
+  if(sabBusy)return;
+  const input=$('sabInput');const q=input.value.trim();if(!q)return;
+  input.value='';sabAdd(q,'me');
+  const local=sabLocalAnswer(q);
+  if(local!==null){sabAdd(local,'bot');return;}
+  sabBusy=true;
+  const thinking=sabAdd('','bot thinking');thinking.innerHTML='<i></i><i></i><i></i>';
+  $('sabSend').disabled=true;
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+    const res=await fetch('https://sabouna-ai-production.up.railway.app/api/assistant/chat',{
+      method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:'python-sqlite-query-studio',lang:lang,history:sabServerHistory.slice(-10)})
+    });
+    clearTimeout(timer);
+    const data=await res.json().catch(()=>({}));
+    thinking.remove();
+    if(res.ok&&data.reply){
+      sabAdd(data.reply,'bot');
+      sabServerHistory.push({role:'user',content:q},{role:'assistant',content:data.reply});
+    }else{
+      const msg=data.error||(lang==='ar'?'عذراً، خدمة الإجابات العامة غير متاحة حالياً. أقدر أجاوبك عن هذا المشروع وبياناتك الحالية محلياً — جرّب الأسئلة المقترحة.':'Sorry, the general answers service is currently unavailable. I can answer about this project and your current data locally — try the suggested questions.');
+      sabAdd(msg,'bot');
+    }
+  }catch(e){
+    thinking.remove();
+    const msg=lang==='ar'?'عذراً، تعذّر الاتصال بخدمة الإجابات العامة حالياً (لا إجابة مزيّفة). أقدر أجاوبك عن المشروع وبياناتك محلياً — جرّب الأسئلة المقترحة.':'Sorry, could not reach the general answers service right now (no fake answer). I can answer about the project and your data locally — try the suggested questions.';
+    sabAdd(msg,'bot');
+  }finally{sabBusy=false;$('sabSend').disabled=false;}
+}
+function renderSabQuick(){
+  const qs=lang==='ar'?['كيف أستخدم؟','كم جدول عندي الآن؟','كيف أكتب JOIN؟','كيف أستورد CSV؟','ما حدود المحرك؟']
+    :['How do I use this?','How many tables do I have?','How do I write a JOIN?','How do I import CSV?','What are the engine limits?'];
+  $('sabQuick').innerHTML=qs.map(q=>'<button type="button">'+esc(q)+'</button>').join('');
+  $('sabQuick').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('sabInput').value=b.textContent;sabAsk();});
+}
+/* Eyes follow pointer/touch */
+const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+function moveEyes(x,y){
+  if(reducedMotion&&reducedMotion.matches)return;
+  document.querySelectorAll('.pupil').forEach(p=>{
+    const eye=p.parentElement.getBoundingClientRect();
+    const cx=eye.left+eye.width/2,cy=eye.top+eye.height/2;
+    const ang=Math.atan2(y-cy,x-cx);
+    const maxD=Math.max(0.8,eye.width*0.22);
+    const d=Math.min(maxD,Math.hypot(x-cx,y-cy)/40);
+    p.style.transform='translate('+(Math.cos(ang)*d)+'px,'+(Math.sin(ang)*d)+'px)';
+  });
+}
+window.addEventListener('pointermove',e=>moveEyes(e.clientX,e.clientY),{passive:true});
+window.addEventListener('touchmove',e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+/* ================= Language & init ================= */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.title=lang==='ar'?'استوديو استعلامات SQLite ببايثون | Python SQLite Query Studio':'Python SQLite Query Studio | استوديو استعلامات SQLite ببايثون';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.getAttribute('data-i18n'));});
+  $('langBtn').textContent=lang==='ar'?'English':'العربية';
+  $('langBtn').setAttribute('aria-label',t('langLabel'));
+  $('sabInput').placeholder=t('sabPlaceholder');
+  $('sabInput').setAttribute('aria-label',t('sabInputLabel'));
+  $('sabClose').setAttribute('aria-label',t('sabCloseLabel'));
+  $('sabounaBtn').setAttribute('aria-label',t('sabOpenLabel'));
+  $('sqlInput').setAttribute('aria-label',t('sqlLabel'));
+  $('chartTablesBtn').setAttribute('aria-pressed',state.chartMode==='tables'?'true':'false');
+  $('chartResultBtn').setAttribute('aria-pressed',state.chartMode==='result'?'true':'false');
+  renderPlan();
+  if(state.lastError)showError(state.lastError.err,state.lastError.sql);
+  if(state.lastImportError)showImportError(state.lastImportError,true);
+  if(state.lastResult)renderResultTable();else renderResultMeta();
+  $('supportedList').innerHTML=t('supportedList').map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('notSupportedList').innerHTML=t('notSupportedList').map(x=>'<li>'+esc(x)+'</li>').join('');
+  renderExamples();renderSabQuick();refresh();
+}
+$('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('sqlite-studio-lang',lang);applyLang();};
+$('runBtn').onclick=runQuery;
+$('clearBtn').onclick=()=>{$('sqlInput').value='';$('sqlInput').focus();};
+$('sqlInput').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runQuery();}});
+$('importBtn').onclick=doImport;
+$('sampleBtn').onclick=()=>{
+  const userClash=['customers','orders'].filter(n=>state.tables[n]&&state.tables[n].source==='user');
+  if(userClash.length&&!confirm(lang==='ar'
+    ?('عندك جدول خاص باسم '+userClash.join(' و')+'. تحميل العيّنة لن يستبدله أبداً — سيُحمَّل الناقص فقط. متابعة؟')
+    :('You have your own table named '+userClash.join(' and ')+'. Loading the sample will never replace it — only missing tables load. Continue?')))return;
+  loadSample(true);
+};
+$('chartTablesBtn').onclick=()=>{state.chartMode='tables';$('chartTablesBtn').setAttribute('aria-pressed','true');$('chartResultBtn').setAttribute('aria-pressed','false');renderChart();};
+$('chartResultBtn').onclick=()=>{state.chartMode='result';$('chartResultBtn').setAttribute('aria-pressed','true');$('chartTablesBtn').setAttribute('aria-pressed','false');renderChart();};
+$('exportCsvBtn').onclick=()=>{
+  if(!state.lastResult){showError(new SqlError('Run a query first, then export its real result','نفّذ استعلاماً أولاً ثم صدّر نتيجته الحقيقية'),'');return;}
+  download('query-result.csv',toCSV(state.lastResult.columns,state.lastResult.rows),'text/csv;charset=utf-8');
+  logEvent('صُدّرت النتيجة CSV ('+state.lastResult.rows.length+' صف)','Exported result as CSV ('+state.lastResult.rows.length+' rows)');
+};
+$('exportJsonBtn').onclick=()=>{
+  if(!state.lastResult){showError(new SqlError('Run a query first, then export its real result','نفّذ استعلاماً أولاً ثم صدّر نتيجته الحقيقية'),'');return;}
+  const objs=resultToObjects(state.lastResult.columns,state.lastResult.rows);
+  download('query-result.json',JSON.stringify(objs,null,2),'application/json');
+  logEvent('صُدّرت النتيجة JSON ('+state.lastResult.rows.length+' صف)','Exported result as JSON ('+state.lastResult.rows.length+' rows)');
+};
+function setSabOpen(open){
+  $('sabounaPanel').classList.toggle('open',open);
+  $('sabounaPanel').setAttribute('aria-hidden',open?'false':'true');
+  $('sabounaBtn').setAttribute('aria-expanded',open?'true':'false');
+  if(open)$('sabInput').focus();else $('sabounaBtn').focus();
+}
+$('sabounaBtn').onclick=()=>setSabOpen(!$('sabounaPanel').classList.contains('open'));
+$('sabClose').onclick=()=>setSabOpen(false);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('sabounaPanel').classList.contains('open'))setSabOpen(false);
+});
+$('sabSend').onclick=sabAsk;
+$('sabInput').addEventListener('keydown',e=>{if(e.key==='Enter')sabAsk();});
+applyLang();
+loadSample(true);
+sabAdd(lang==='ar'?'هلا! أنا صابونة AI 🔴 حمّلت لك عيّنة اصطناعية (customers وorders) للتجربة — اضغط مثالاً جاهزاً لتنفيذه فعلياً، أو اسألني عن بياناتك.':'Hi! I am Sabouna AI 🔴 I loaded a synthetic sample (customers and orders) for you — click a ready example to really run it, or ask me about your data.','bot');
+logEvent('بدأ الاستوديو وحُمّلت العيّنة الاصطناعية للتجربة','Studio started with the synthetic sample loaded for trying');
+refresh();
+</script>
+</body>
+</html>
