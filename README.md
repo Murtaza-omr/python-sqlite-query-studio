@@ -1,6 +1,6 @@
 # استوديو استعلامات SQLite ببايثون | Python SQLite Query Studio
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 🔗 **المعاينة الحية / Live preview:** https://murtaza-omr.github.io/python-sqlite-query-studio/
 
@@ -84,6 +84,6 @@ python3 sqlite_studio.py schema --db sample.db
 
 ---
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 📷 Instagram: [@hd34](https://instagram.com/hd34) · 📞 [+17633422732](tel:+17633422732) · 📞 [+447576061496](tel:+447576061496)

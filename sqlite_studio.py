@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Python SQLite Query Studio — companion CLI by Programmer Mortada (المبرمج مرتضى).
+Python SQLite Query Studio — companion CLI by Developer Mortada (المطور مرتضى).
 
 Real SQLite work with the Python standard library only (sqlite3, csv, json):
 
@@ -225,7 +225,7 @@ def cmd_demo(args):
         print("Python SQLite Query Studio — demo (synthetic sample data, not real data)")
         print(f"Database: {db_path}  |  customers: {len(SAMPLE_CUSTOMERS)} rows  |  "
               f"orders: {len(SAMPLE_ORDERS)} rows")
-        print("By Programmer Mortada (المبرمج مرتضى)")
+        print("By Developer Mortada (المطور مرتضى)")
         for title, sql in DEMO_QUERIES:
             print("\n" + "-" * 72)
             print(title)
@@ -309,7 +309,7 @@ def cmd_schema(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Python SQLite Query Studio by Programmer Mortada — "
+        description="Python SQLite Query Studio by Developer Mortada — "
                     "real SQLite import/query/schema tools (standard library only).")
     sub = parser.add_subparsers(dest="command", required=True)
 

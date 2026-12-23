@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو استعلامات SQLite ببايثون | Python SQLite Query Studio</title>
-<meta name="description" content="Real in-browser SQL query studio by Programmer Mortada — import CSV/JSON tables and run real SELECT queries with JOIN, GROUP BY and aggregates.">
+<meta name="description" content="Real in-browser SQL query studio by Developer Mortada — import CSV/JSON tables and run real SELECT queries with JOIN, GROUP BY and aggregates.">
 <style>
 :root{
   --bg:#070b1a; --bg2:#0b1230; --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.10);
@@ -180,7 +180,7 @@ footer.contact a:hover{text-decoration:underline}
     </div>
   </div>
   <div class="head-actions">
-    <span class="credit" data-i18n="credit">المبرمج مرتضى / Programmer Mortada</span>
+    <span class="credit" data-i18n="credit">المطور مرتضى / Developer Mortada</span>
     <button id="langBtn" type="button">English</button>
   </div>
 </header>
@@ -268,7 +268,7 @@ ORDER BY total_spent DESC;</textarea>
 </section>
 
 <footer class="contact">
-  <div><b data-i18n="credit">المبرمج مرتضى / Programmer Mortada</b></div>
+  <div><b data-i18n="credit">المطور مرتضى / Developer Mortada</b></div>
   <div><span data-i18n="contact">تواصل:</span>
     <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
     <a href="tel:+17633422732" dir="ltr">+17633422732</a> ·
@@ -298,7 +298,7 @@ ORDER BY total_spent DESC;</textarea>
 'use strict';
 /* ================= I18N ================= */
 const I18N={
-ar:{title:'استوديو استعلامات SQLite ببايثون',subtitle:'محرك SQL علائقي حقيقي يعمل بالكامل في متصفحك على بياناتك: استورد جداول CSV أو JSON واكتب استعلامات SELECT حقيقية مع JOIN وGROUP BY ودوال تجميع.',credit:'المبرمج مرتضى / Programmer Mortada',contact:'تواصل:',
+ar:{title:'استوديو استعلامات SQLite ببايثون',subtitle:'محرك SQL علائقي حقيقي يعمل بالكامل في متصفحك على بياناتك: استورد جداول CSV أو JSON واكتب استعلامات SELECT حقيقية مع JOIN وGROUP BY ودوال تجميع.',credit:'المطور مرتضى / Developer Mortada',contact:'تواصل:',
 dashTitle:'لوحة التحكم الحية',dashHint:'كل المؤشرات محسوبة فعلياً من جداولك واستعلاماتك الحالية، وتتحدث مع كل تغيير.',
 chartTitle:'رسم بياني من البيانات الحقيقية',chartTables:'صفوف كل جدول',chartResult:'آخر نتيجة رقمية',logTitle:'سجل الأحداث الحقيقي',
 tablesTitle:'الجداول والاستيراد',tablesHint:'استورد ملف CSV (باقتباس RFC 4180) أو JSON (مصفوفة كائنات)، أو الصق المحتوى مباشرة. بياناتك تبقى على جهازك ولا تُرسل لأي خادم.',
@@ -319,7 +319,7 @@ noHistory:'لا استعلامات منفذة بعد.',step1:'حمّل العي�
 resultMeta:'النتيجة: {rows} صف × {cols} عمود في {ms} ms',
 supportedList:['SELECT مع أعمدة و* وDISTINCT وأسماء مستعارة AS وتعبيرات حسابية + - * / % وربط نصي ||','FROM مع INNER JOIN وLEFT JOIN وCROSS JOIN وON','WHERE: مقارنات، AND/OR/NOT وأقواس، LIKE مع ESCAPE، IN، BETWEEN، IS [NOT] NULL، وCASE WHEN/ELSE/END','GROUP BY وHAVING ودوال COUNT/SUM/AVG/MIN/MAX','ORDER BY متعدد ASC/DESC وLIMIT/OFFSET','دوال نصية/رقمية: UPPER LOWER LENGTH ABS ROUND COALESCE TRIM','استيراد CSV مقتبس (RFC 4180) وJSON، وتصدير النتيجة CSV/JSON'],
 notSupportedList:['INSERT / UPDATE / DELETE / CREATE (قراءة فقط في المتصفح)','الاستعلامات الفرعية (subqueries) وUNION وCTE (WITH)','دوال النوافذ (window functions) وRIGHT/FULL JOIN','الفهارس والمحفزات — لقاعدة .db حقيقية استخدم sqlite_studio.py']},
-en:{title:'Python SQLite Query Studio',subtitle:'A real relational SQL engine running entirely in your browser on your data: import CSV or JSON tables and write real SELECT queries with JOIN, GROUP BY and aggregates.',credit:'المبرمج مرتضى / Programmer Mortada',contact:'Contact:',
+en:{title:'Python SQLite Query Studio',subtitle:'A real relational SQL engine running entirely in your browser on your data: import CSV or JSON tables and write real SELECT queries with JOIN, GROUP BY and aggregates.',credit:'المطور مرتضى / Developer Mortada',contact:'Contact:',
 dashTitle:'Live Dashboard',dashHint:'Every indicator is computed from your actual tables and queries, and updates on every change.',
 chartTitle:'Chart from real data',chartTables:'Rows per table',chartResult:'Last numeric result',logTitle:'Real event log',
 tablesTitle:'Tables & Import',tablesHint:'Import a CSV file (RFC 4180 quoting) or JSON (array of objects), or paste content directly. Your data stays on your device and is never sent to a server.',
@@ -1610,7 +1610,7 @@ function sabLocalAnswer(q){
   if(/^(hi|hello|hey|مرحبا|هلا|السلام عليكم|صباح الخير|مساء الخير)[!.؟?\s]*$/.test(s))
     return ar?'هلا بيك! أنا صابونة AI. جرّب تسألني: «كم جدول عندي؟» أو «كيف أكتب JOIN؟» أو حمّل العيّنة ونفّذ مثالاً جاهزاً.':'Hello! I am Sabouna AI. Try asking “How many tables do I have?” or “How do I write a JOIN?”, or load the sample and run a ready example.';
   if(has('من صنع','من صمم','من طوّر','من طور','من عمل','من سوّى','من سوى','صانع المشروع','مطوّر المشروع','مطور المشروع','who made','who built','who created','who developed','creator','maker'))
-    return ar?'صنع هذا المشروع وطوّره المبرمج مرتضى (Programmer Mortada)، وأنا صابونة AI مساعدك داخله.':'This project was made and developed by Programmer Mortada (المبرمج مرتضى), and I am Sabouna AI, your assistant inside it.';
+    return ar?'صنع هذا المشروع وطوّره المطور مرتضى (Developer Mortada)، وأنا صابونة AI مساعدك داخله.':'This project was made and developed by Developer Mortada (المطور مرتضى), and I am Sabouna AI, your assistant inside it.';
   if(has('جداولي','كم جدول','my tables','how many tables','البيانات الحالية','current data','إحصائ','stats','statistics')){
     if(!st.tables.length)return ar?'لا جداول محمّلة بعد. حمّل العيّنة التجريبية أو استورد CSV/JSON من قسم الجداول، وسأحسب لك الأرقام الحقيقية فوراً.':'No tables loaded yet. Load the demo sample or import CSV/JSON from the Tables section and I will compute real numbers instantly.';
     const lines=st.tables.map(x=>'• '+x.name+': '+x.rows.length+' '+(ar?'صف':'rows')+' × '+x.columns.length+' '+(ar?'عمود':'columns')+(x.source==='sample'?(ar?' (عيّنة اصطناعية)':' (synthetic sample)'):'')).join('\n');
@@ -1661,12 +1661,12 @@ function sabLocalAnswer(q){
       :'The companion sqlite_studio.py uses Python’s standard sqlite3 on real .db files: demo creates a sample database and runs queries, import loads CSV/JSON, query executes SQL with optional CSV export, schema lists tables and columns. Example: python3 sqlite_studio.py demo';
   }
   if(has('كيف أستخدم','كيف استخدم','how to use','طريقة الاستخدام','ابدأ','start','شرح المشروع','what is this','ما هذا','شنو هذا','المشروع')){
-    return ar?'هذا «استوديو استعلامات SQLite ببايثون» من المبرمج مرتضى: محرك SQL حقيقي في المتصفح. الخطوات: 1) حمّل العيّنة أو استورد CSV/JSON كجدول. 2) اكتب SELECT أو اضغط مثالاً جاهزاً. 3) نفّذ بزر التشغيل أو Ctrl+Enter. 4) راجع خطة التنفيذ والنتائج وصدّرها CSV/JSON. كل الحسابات تتم فعلياً على بياناتك داخل جهازك.'
-      :'This is the Python SQLite Query Studio by Programmer Mortada: a real SQL engine in your browser. Steps: 1) Load the sample or import CSV/JSON as a table. 2) Write a SELECT or click a ready example. 3) Run with the button or Ctrl+Enter. 4) Review the execution plan and results, export CSV/JSON. All computation happens on your data, on your device.';
+    return ar?'هذا «استوديو استعلامات SQLite ببايثون» من المطور مرتضى: محرك SQL حقيقي في المتصفح. الخطوات: 1) حمّل العيّنة أو استورد CSV/JSON كجدول. 2) اكتب SELECT أو اضغط مثالاً جاهزاً. 3) نفّذ بزر التشغيل أو Ctrl+Enter. 4) راجع خطة التنفيذ والنتائج وصدّرها CSV/JSON. كل الحسابات تتم فعلياً على بياناتك داخل جهازك.'
+      :'This is the Python SQLite Query Studio by Developer Mortada: a real SQL engine in your browser. Steps: 1) Load the sample or import CSV/JSON as a table. 2) Write a SELECT or click a ready example. 3) Run with the button or Ctrl+Enter. 4) Review the execution plan and results, export CSV/JSON. All computation happens on your data, on your device.';
   }
   if(has('تواصل','contact','انستغرام','إنستغرام','instagram','هاتف','phone')){
-    return ar?'تواصل مع المبرمج مرتضى: إنستغرام @hd34، وهاتف +17633422732 و+447576061496 — موجودة أيضاً في تذييل الصفحة بروابط قابلة للضغط.'
-      :'Contact Programmer Mortada: Instagram @hd34, phones +17633422732 and +447576061496 — also in the page footer as tappable links.';
+    return ar?'تواصل مع المطور مرتضى: إنستغرام @hd34، وهاتف +17633422732 و+447576061496 — موجودة أيضاً في تذييل الصفحة بروابط قابلة للضغط.'
+      :'Contact Developer Mortada: Instagram @hd34, phones +17633422732 and +447576061496 — also in the page footer as tappable links.';
   }
   if(has('اسمك','من أنت','من انت','your name','who are you')){
     return ar?'أنا صابونة AI، مساعدك داخل استوديو استعلامات SQLite. اسألني عن جداولك أو كيف تكتب JOIN وGROUP BY.':'I am Sabouna AI, your assistant inside the SQLite Query Studio. Ask me about your tables or how to write JOIN and GROUP BY.';
